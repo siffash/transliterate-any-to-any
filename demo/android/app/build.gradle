@@ -7,10 +7,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.siffash.transliterate"
+    namespace = "com.transliterate_any_to_any"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.siffash.transliterate"
+        applicationId "com.transliterate_any_to_any"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

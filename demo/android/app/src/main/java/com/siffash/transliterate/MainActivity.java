@@ -1,4 +1,4 @@
-package com.siffash.transliterate;
+package com.transliterate_any_to_any;
 
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;

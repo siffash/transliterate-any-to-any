@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Transliterate</string>
     <string name="title_activity_main">Transliterate</string>
-    <string name="package_name">com.siffash.transliterate</string>
-    <string name="custom_url_scheme">com.siffash.transliterate</string>
+    <string name="package_name">com.transliterate_any_to_any</string>
+    <string name="custom_url_scheme">com.transliterate_any_to_any</string>
 </resources>
