@@ -50,6 +50,7 @@ export function OneScreenLayout({
   children: ReactNode;
 }) {
   const viewport = useVisualViewport();
+  const native = keyboardOpen !== undefined;
   const keyboard = keyboardOpen ?? viewport.keyboardOpen;
   const [resultShown, setResultShown] = useState(false);
   const footerShown = !keyboard && !resultShown;
@@ -68,11 +69,9 @@ export function OneScreenLayout({
       />
       <Box
         sx={{
-          position: "fixed",
-          top: viewport.offsetTop,
-          left: 0,
-          right: 0,
-          height: viewport.height,
+          ...(native
+            ? { height: "100%" }
+            : { position: "fixed", top: viewport.offsetTop, left: 0, right: 0, height: viewport.height }),
           display: "flex",
           flexDirection: "column",
           bgcolor: "background.paper",
@@ -132,7 +131,7 @@ export function OneScreenLayout({
             {children}
           </ResultShownContext.Provider>
 
-          <Collapse in={footerShown} timeout={timeout} sx={{ flexShrink: 0 }}>
+          <Collapse in={footerShown} timeout={keyboard ? 0 : timeout} sx={{ flexShrink: 0 }}>
             <Box component="footer" sx={{ display: "flex", px: 1, pb: 0.5 }}>
               {links.map(({ label, href, icon }) => (
                 <Button

@@ -14,5 +14,5 @@ export function useKeyboardVisible() {
     return () => listeners.forEach(listener => listener.then(handle => handle.remove()));
   }, []);
 
-  return visible;
+  return Capacitor.isNativePlatform() ? visible : undefined;
 }
