@@ -40,6 +40,7 @@ export function OneScreenLayout({
   links,
   onOpenLink,
   keyboardOpen,
+  keepBottomInset = false,
   children,
 }: {
   mode: ColorMode;
@@ -47,6 +48,7 @@ export function OneScreenLayout({
   links: FooterLink[];
   onOpenLink?: (href: string) => void;
   keyboardOpen?: boolean;
+  keepBottomInset?: boolean;
   children: ReactNode;
 }) {
   const viewport = useVisualViewport();
@@ -77,7 +79,7 @@ export function OneScreenLayout({
           bgcolor: "background.paper",
           pt: safeArea("top"),
           pr: safeArea("right"),
-          pb: keyboard ? 0 : safeArea("bottom"),
+          pb: keyboard && !keepBottomInset ? 0 : safeArea("bottom"),
           pl: safeArea("left"),
         }}
       >

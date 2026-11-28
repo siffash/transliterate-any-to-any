@@ -11,7 +11,7 @@ import { OneScreenTransliterator } from "../src/components/OneScreenTransliterat
 import { useKeyboardVisible } from "./hooks/useKeyboardVisible";
 import { useNativeSpeechRecognition } from "./hooks/useNativeSpeechRecognition";
 import { useNativeSpeechSynthesis } from "./hooks/useNativeSpeechSynthesis";
-import { copyText, hideSplashScreen, openExternal, setSystemBarsStyle } from "./native";
+import { copyText, hideSplashScreen, isAndroid, openExternal, setSystemBarsStyle } from "./native";
 
 const PRIVACY_LINK: FooterLink = {
   label: "Privacy",
@@ -53,6 +53,7 @@ export function MobileApp() {
         links={links}
         onOpenLink={openLink}
         keyboardOpen={keyboardVisible}
+        keepBottomInset={isAndroid}
       >
         <OneScreenTransliterator
           speech={speech}

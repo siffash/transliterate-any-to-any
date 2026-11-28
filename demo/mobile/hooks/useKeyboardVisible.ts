@@ -11,7 +11,14 @@ export function useKeyboardVisible() {
       Keyboard.addListener("keyboardWillShow", () => setVisible(true)),
       Keyboard.addListener("keyboardWillHide", () => setVisible(false)),
     ];
-    return () => listeners.forEach(listener => listener.then(handle => handle.remove()));
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") setVisible(false);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      listeners.forEach(listener => listener.then(handle => handle.remove()));
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, []);
 
   return Capacitor.isNativePlatform() ? visible : undefined;

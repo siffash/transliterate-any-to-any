@@ -7,6 +7,8 @@ import type { ColorMode } from "../src/hooks/useColorMode";
 
 const isNative = Capacitor.isNativePlatform();
 
+export const isAndroid = Capacitor.getPlatform() === "android";
+
 export const copyText = (text: string) => Clipboard.write({ string: text });
 
 export const openExternal = (url: string) => Browser.open({ url });
