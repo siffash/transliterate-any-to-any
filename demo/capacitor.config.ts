@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.siffash.transliterate",
+  appId: "com.transliterate_any_to_any",
   appName: "Transliterate",
   webDir: "dist-mobile",
   ios: {
