@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getKuromojiDictFiles, getKuromojiDictUrl } from "../src/helpers/getKuromojiDictUrl.mts";
 import { OFFLINE_PACK_FILE, offlinePack } from "./offlinePack.ts";
+import { APP_INFO } from "./appInfo.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,10 +37,9 @@ export default defineConfig({
         overrideManifestIcons: true,
       },
       manifest: {
-        name: "Transliterate between 52 languages",
-        short_name: "Transliterate",
-        description:
-          "Playground for transliterate-any-to-any — JS library for transliterations between 52 languages",
+        name: APP_INFO.name,
+        short_name: APP_INFO.shortName,
+        description: APP_INFO.description,
         theme_color: "#121017",
         background_color: "#121017",
         display: "standalone",

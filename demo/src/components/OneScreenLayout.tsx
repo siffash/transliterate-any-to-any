@@ -15,6 +15,7 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
+import PrivacyTipIcon from "@mui/icons-material/PrivacyTip";
 import type { ColorMode } from "../hooks/useColorMode";
 import { useVisualViewport } from "../hooks/useVisualViewport";
 import { LINKS } from "../constants";
@@ -26,6 +27,11 @@ export const FOOTER_LINKS: FooterLink[] = [
   { label: "npm", href: LINKS.package, icon: <Inventory2Icon /> },
   { label: "About", href: LINKS.article, icon: <MenuBookIcon /> },
   { label: "Support", href: LINKS.support, icon: <FavoriteIcon /> },
+];
+
+export const APP_FOOTER_LINKS: FooterLink[] = [
+  ...FOOTER_LINKS.filter(link => link.href !== LINKS.support),
+  { label: "Privacy", href: LINKS.privacy, icon: <PrivacyTipIcon /> },
 ];
 
 const safeArea = (side: "top" | "right" | "bottom" | "left") => `env(safe-area-inset-${side}, 0px)`;

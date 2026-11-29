@@ -45,5 +45,22 @@ module.exports = [
       },
     },
   },
+  {
+    files: ["demo/extension/**/*.{ts,tsx,js,jsx}"],
+    languageOptions: {
+      globals: {
+        ...globals.webextensions,
+      },
+    },
+  },
+  {
+    files: ["demo/extension/store/*.mjs"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+  },
   eslintConfigPrettier,
 ];

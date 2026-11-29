@@ -60,3 +60,29 @@ Also:
 - voice input uses the OS speech recognizer, which may need a connection for some languages
 - the Listen buttons read the texts aloud with the OS's text-to-speech (Android's TextToSpeech, iOS's AVSpeechSynthesizer; the PWA uses the browser's Web Speech API); they're hidden without any voice, and disabled for a language without a voice on the device (e.g. Georgian or Kazakh on a stock Android)
 - phones stay in portrait, as the one-screen layout doesn't fit a phone held sideways (`android/…/MainActivity.java`, `ios/App/App/Info.plist`); tablets can rotate
+
+## Chrome extension
+
+The demo also ships as a Chrome extension (Manifest V3, Chrome 127+), built from `extension/` with the same one-screen layout as the app:
+
+- the toolbar button opens the transliterator in a popup
+- selecting text on a page and right-clicking "Transliterate “…”" opens the popup with that text and the source language set to auto-detect
+
+Like the mobile app, it contains the whole library and the kuromoji dictionary, so it works offline (except for voice input, which uses Google's speech recognizer). Chrome can't ask for the microphone inside a popup, so the first click on the microphone opens a tab that asks for it (`extension/microphone.html`); once it's allowed, voice input works in the popup.
+
+```bash
+# in the root directory, install & build the library (see above), then
+cd demo
+npm i
+npm run build:extension # build it into dist-extension/
+```
+
+Then open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick `demo/dist-extension/`. After a rebuild, click the extension's reload button there.
+
+Also:
+
+- `npm run dev:extension` rebuilds `dist-extension/` on every change
+- `npm run zip:extension` builds `transliterate-extension.zip` to upload to the Chrome Web Store
+- `extension/store/listing.md` has the Web Store listing (description, category, privacy answers), and `npm run store:extension` renders its store icon, screenshots and promo tiles into `extension/store/images/` from the built extension (it uses the installed Google Chrome)
+- the extension's version is the library's version from `../package.json`
+- `npm run icons:mobile` also renders the extension's icons (`extension/public/icons/`) from `public/favicon.svg`

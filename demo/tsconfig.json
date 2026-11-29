@@ -15,8 +15,18 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["node", "vite/client", "dom-speech-recognition", "vite-plugin-pwa/react"],
+    "types": ["node", "vite/client", "dom-speech-recognition", "vite-plugin-pwa/react", "chrome"],
     "baseUrl": "."
   },
-  "include": ["src", "mobile", "vite.config.ts", "vite.mobile.config.ts", "capacitor.config.ts"]
+  "include": [
+    "src",
+    "mobile",
+    "extension",
+    "vite.config.ts",
+    "vite.mobile.config.ts",
+    "vite.extension.config.ts",
+    "kuromojiDict.ts",
+    "appInfo.ts",
+    "capacitor.config.ts"
+  ]
 }
