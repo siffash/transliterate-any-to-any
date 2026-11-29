@@ -34,12 +34,17 @@ const ResultShownContext = createContext<(shown: boolean) => void>(() => {});
 
 export const useReportResultShown = () => useContext(ResultShownContext);
 
+const KeyboardHeightContext = createContext<number | undefined>(undefined);
+
+export const useKeyboardHeight = () => useContext(KeyboardHeightContext);
+
 export function OneScreenLayout({
   mode,
   onToggleMode,
   links,
   onOpenLink,
   keyboardOpen,
+  keyboardHeight,
   keepBottomInset = false,
   children,
 }: {
@@ -48,6 +53,7 @@ export function OneScreenLayout({
   links: FooterLink[];
   onOpenLink?: (href: string) => void;
   keyboardOpen?: boolean;
+  keyboardHeight?: number;
   keepBottomInset?: boolean;
   children: ReactNode;
 }) {
@@ -73,7 +79,13 @@ export function OneScreenLayout({
         sx={{
           ...(native
             ? { height: "100%" }
-            : { position: "fixed", top: viewport.offsetTop, left: 0, right: 0, height: viewport.height }),
+            : {
+                position: "fixed",
+                top: viewport.offsetTop,
+                left: 0,
+                right: 0,
+                height: viewport.height,
+              }),
           display: "flex",
           flexDirection: "column",
           bgcolor: "background.paper",
@@ -130,7 +142,9 @@ export function OneScreenLayout({
           </Collapse>
 
           <ResultShownContext.Provider value={setResultShown}>
-            {children}
+            <KeyboardHeightContext.Provider value={native ? (keyboardHeight ?? 0) : undefined}>
+              {children}
+            </KeyboardHeightContext.Provider>
           </ResultShownContext.Provider>
 
           <Collapse in={footerShown} timeout={keyboard ? 0 : timeout} sx={{ flexShrink: 0 }}>

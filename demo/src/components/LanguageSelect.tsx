@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { Autocomplete, FormControl, TextField, type SxProps, type Theme } from "@mui/material";
 import { Language, languages } from "transliterate-any-to-any";
 import { AUTO_DETECT, type SourceLanguage } from "../constants";
+import { useFittedListbox } from "../hooks/useFittedListbox";
+import { useKeyboardHeight } from "./OneScreenLayout";
 
 const sortedLanguages = (Object.keys(languages) as Language[]).sort((a, b) =>
   languages[a].name.localeCompare(languages[b].name),
@@ -25,11 +28,17 @@ export const LanguageSelect = ({
 }) => {
   const getName = (code: SourceLanguage) =>
     code === AUTO_DETECT ? "Detect language" : languages[code].name;
+  const [open, setOpen] = useState(false);
+  const { anchorRef, listboxProps, popperProps } = useFittedListbox(open, useKeyboardHeight());
 
   return (
     <FormControl size="small" sx={[{ minWidth: 180 }, ...(Array.isArray(sx) ? sx : [sx])]}>
       <Autocomplete<SourceLanguage, false, true>
         id={id}
+        ref={anchorRef}
+        open={open}
+        onOpen={() => setOpen(true)}
+        onClose={() => setOpen(false)}
         options={detect ? [AUTO_DETECT, ...sortedLanguages] : sortedLanguages}
         value={value}
         onChange={(_, newValue) => {
@@ -66,6 +75,10 @@ export const LanguageSelect = ({
         )}
         disableClearable
         blurOnSelect={blurOnSelect}
+        slotProps={{
+          listbox: listboxProps,
+          popper: popperProps,
+        }}
         sx={{
           bgcolor: "background.paper",
         }}

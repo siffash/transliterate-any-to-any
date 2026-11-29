@@ -8,7 +8,7 @@ import { useSpeechSynthesis } from "../src/hooks/useSpeechSynthesis";
 import { LINKS } from "../src/constants";
 import { FOOTER_LINKS, OneScreenLayout, type FooterLink } from "../src/components/OneScreenLayout";
 import { OneScreenTransliterator } from "../src/components/OneScreenTransliterator";
-import { useKeyboardVisible } from "./hooks/useKeyboardVisible";
+import { useNativeKeyboard } from "./hooks/useNativeKeyboard";
 import { useNativeSpeechRecognition } from "./hooks/useNativeSpeechRecognition";
 import { useNativeSpeechSynthesis } from "./hooks/useNativeSpeechSynthesis";
 import { copyText, hideSplashScreen, isAndroid, openExternal, setSystemBarsStyle } from "./native";
@@ -32,7 +32,7 @@ const openLink = (href: string) => {
 export function MobileApp() {
   const { mode, toggleMode } = useColorMode();
   const theme = useMemo(() => getTheme(mode), [mode]);
-  const keyboardVisible = useKeyboardVisible();
+  const keyboard = useNativeKeyboard();
   const speech = useNativeSpeechRecognition();
   const tts = useTextToSpeech();
 
@@ -52,7 +52,8 @@ export function MobileApp() {
         onToggleMode={toggleMode}
         links={links}
         onOpenLink={openLink}
-        keyboardOpen={keyboardVisible}
+        keyboardOpen={keyboard?.visible}
+        keyboardHeight={keyboard?.height}
         keepBottomInset={isAndroid}
       >
         <OneScreenTransliterator
