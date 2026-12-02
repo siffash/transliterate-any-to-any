@@ -24,6 +24,36 @@ describe("validateLanguage", () => {
       expect(validateLanguage("en", "é")).toBe(false);
     });
 
+    it.each([
+      ["pl", "Montr\u00e9al", false],
+      ["pl", "Montre\u0301al", false],
+      ["fr", "Montre\u0301al", true],
+      ["pl", "Łódz\u0301", true],
+      ["de", "\u00cbmil", false],
+      ["de", "E\u0308mil", false],
+    ] as const)(
+      "validates %s %s the same in composed and decomposed form",
+      (language, text, valid) => {
+        expect(validateLanguage(language, text)).toBe(valid);
+      },
+    );
+
+    it.each([
+      ["pl", "Lub\u0308lin"],
+      ["de", "Ber\u0308lin"],
+      ["vi", "Ha\u031b Nội"],
+    ] as const)("rejects %s %s with a combining mark that forms no letter", (language, text) => {
+      expect(validateLanguage(language, text)).toBe(false);
+    });
+
+    it("doesn't accept letters that only case-fold to the language's letters", () => {
+      expect(validateLanguage("en", "\u017f")).toBe(false);
+      expect(validateLanguage("en", "\u00b5")).toBe(true);
+      expect(validateLanguage("en", "\u03bc")).toBe(false);
+      expect(validateLanguage("pl", "İstanbul")).toBe(false);
+      expect(validateLanguage("tr", "İSTANBUL")).toBe(true);
+    });
+
     it("accepts apostrophes inside words", () => {
       expect(validateLanguage("en", "don't")).toBe(true);
     });
@@ -46,6 +76,31 @@ describe("validateLanguage", () => {
 
     it("accepts a letter written as base letter + combining mark", () => {
       expect(validateLanguage("ru", "й")).toBe(true);
+    });
+
+    it.each([
+      ["ru", "Ив\u0306ан"],
+      ["tg", "А\u0304ли"],
+    ] as const)("rejects %s %s with a combining mark that forms no letter", (language, text) => {
+      expect(validateLanguage(language, text)).toBe(false);
+    });
+
+    it("rejects a decomposed letter the language doesn't use", () => {
+      expect(validateLanguage("ru", "у\u0306")).toBe(false);
+      expect(validateLanguage("uk", "е\u0308")).toBe(false);
+    });
+
+    it.each([
+      ["ru", "Се\u0301ргей"],
+      ["ru", "Се\u0300ргей"],
+      ["ru", "С\u0450ргей"],
+      ["ru", "К\u045dев"],
+      ["uk", "\u040dва"],
+      ["kk", "Се\u0300рік"],
+      ["bg", "П\u0450тър"],
+      ["bg", "Се\u0301\u0300ргей"],
+    ] as const)("accepts %s text with a stress mark", (language, text) => {
+      expect(validateLanguage(language, text)).toBe(true);
     });
 
     it("tells apart languages sharing a script by their alphabets", () => {
@@ -109,6 +164,12 @@ describe("validateLanguage", () => {
       ["hi", "नमस्ते १२३"],
     ] as const)("accepts %s text with native digits", (language, text) => {
       expect(validateLanguage(language, text)).toBe(true);
+    });
+
+    it("rejects Greek iota and mu in non-Greek scripts", () => {
+      expect(validateLanguage("zh", "中\u03b9")).toBe(false);
+      expect(validateLanguage("ko", "\u0399")).toBe(false);
+      expect(validateLanguage("ar", "\u03bc")).toBe(false);
     });
 
     it("rejects digits of another script", () => {

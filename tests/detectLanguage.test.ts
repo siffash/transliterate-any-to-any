@@ -35,6 +35,13 @@ describe("detectLanguage", () => {
     expect(detectLanguage("Ҷиликул")).toBe("tg");
   });
 
+  it("detects Cyrillic text with acute or grave accents", () => {
+    expect(detectLanguage("Москва\u0301")).toBe("ru");
+    expect(detectLanguage("С\u0450ргей")).toBe("ru");
+    expect(detectLanguage("И\u0300сус")).toBe("bg");
+    expect(detectLanguage("Ки\u0301їв")).toBe("uk");
+  });
+
   it("falls back to en, unless the letters are of another Latin language", () => {
     expect(detectLanguage("London")).toBe("en");
     expect(detectLanguage("Müller")).toBe("de");
@@ -60,6 +67,7 @@ describe("detectLanguage", () => {
 
   it("returns undefined for letters no supported language uses", () => {
     expect(detectLanguage("Ŵ")).toBeUndefined();
+    expect(detectLanguage("Lub\u0308lin")).toBeUndefined();
   });
 
   it("throws on mixed scripts or letters of different languages", () => {
@@ -67,6 +75,7 @@ describe("detectLanguage", () => {
     expect(() => detectLanguage("Иван Ivan")).toThrow(error);
     expect(() => detectLanguage("서울 東京")).toThrow(error);
     expect(() => detectLanguage(["Иван", "Ivan"])).toThrow(error);
+    expect(() => detectLanguage(["Ѓопчели", "Сергей"])).toThrow(error);
     expect(() => detectLanguage("Łódź Hà Nội")).toThrow(error);
   });
 });

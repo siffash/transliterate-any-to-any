@@ -1,4 +1,5 @@
 import { languages } from "helpers/constants";
+import { matchesAlphabet } from "helpers/matchesAlphabet";
 import { toHalfwidth } from "helpers/toHalfwidth";
 import { Language, Text } from "types";
 
@@ -7,9 +8,17 @@ export const normalizeInput = <T extends Text>(text: T, from: Language): T => {
   const normalize = (s: string) => {
     const normalized = s
       .replace(/['‘`´ʼʻ′＇]/g, "’")
+      .normalize("NFD")
+      .replace(/[аеиоуыэюяъієәөұү]\p{M}*[\u0300\u0301]\p{M}*/giu, vowel => {
+        const composed = vowel.normalize("NFC").replace(/[\u0300\u0301]/g, "");
+        return script !== "Cyrl"
+          ? vowel
+          : matchesAlphabet(from, composed)
+            ? composed
+            : vowel.replace(/[\u0300\u0301]/g, "");
+      })
+      .replace(/(?<=[ij]\p{M}*|\u0307)\u0307/gu, "")
       .normalize("NFC")
-      .replace(/(?<=\p{Script=Cyrillic})[\u0300\u0301]/gu, mark => (script === "Cyrl" ? "" : mark))
-      .replace(/(?<=[ij])\u0307/g, "")
       .replace(/\u0640|\p{Variation_Selector}|[\u200B\u2060\uFEFF\u00AD]/gu, "")
       .replace(/(?<![\p{L}\p{M}])[\u200C\u200D]+|[\u200C\u200D]+(?![\p{L}\p{M}])/gu, "")
       .replace(/(?<=\p{Script=Arabic}\p{M}*)\u200D(?=\p{Script=Arabic})/gu, "")

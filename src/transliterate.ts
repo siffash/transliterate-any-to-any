@@ -1,7 +1,7 @@
 import { languages, supportedLanguages } from "helpers/constants";
 import { Language, Options, Text } from "types";
 import { keepsLatinText, usesEnglishRomanization } from "helpers/establishedSpelling";
-import { validateLanguage } from "helpers/validateLanguage";
+import { matchesAlphabet } from "helpers/matchesAlphabet";
 import { normalizeInput } from "helpers/normalizeInput";
 import { detectLanguage } from "helpers/detectLanguage";
 
@@ -2698,7 +2698,7 @@ export const transliterate = async <T extends Text>(text: T, options: Options): 
 
   text = normalizeInput(text, from);
 
-  if (!validateLanguage(from, text)) {
+  if (!matchesAlphabet(from, text)) {
     throw new Error(`Source text does not match ${languages[from].name}.`);
   }
 

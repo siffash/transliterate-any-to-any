@@ -221,6 +221,40 @@ describe("apostrophe look-alikes", () => {
   });
 });
 
+describe("source text validation", () => {
+  it.each([
+    ["ru", "Се\u0301ргей", "Сергей"],
+    ["ru", "С\u0450ргей", "Сергей"],
+    ["ru", "Се\u0301\u0300ргей", "Сергей"],
+    ["ru", "Москва\u0301\u0301", "Москва"],
+    ["bg", "Се\u0301\u0300ргей", "Сергей"],
+    ["mk", "\u0413\u0301опчели", "\u0403опчели"],
+    ["mk", "\u0403\u0300опчели", null],
+    ["mk", "\u040c\u0300афа", null],
+    ["ru", "\u0403опчели", null],
+    ["uk", "\u0403опчели", null],
+    ["bg", "\u040cафа", null],
+    ["ru", "Ив\u0306ан", null],
+    ["ru", "СЕ\u0300РГЕЙ", "СЕРГЕЙ"],
+    ["pl", "Montre\u0301al", null],
+    ["pl", "Lub\u0308lin", null],
+    ["fr", "Montre\u0301al", "Montr\u00e9al"],
+    ["fr", "\uff2d\uff4f\uff4e\uff54\uff52\u00e9\uff41\uff4c", "Montr\u00e9al"],
+    ["de", "Preu\u017f\u017fen", null],
+  ] as const)(
+    "accepts %s %s exactly when validateLanguage does, reading it as %s",
+    async (from, text, canonical) => {
+      expect(validateLanguage(from, text)).toBe(canonical !== null);
+      const result = transliterate(text, { from, to: "en" });
+      if (canonical === null) {
+        await expect(result).rejects.toThrow(`Source text does not match ${languages[from].name}.`);
+      } else {
+        expect(await result).toBe(await transliterate(canonical, { from, to: "en" }));
+      }
+    },
+  );
+});
+
 describe("words that are Object.prototype keys", () => {
   const words = ["constructor", "Constructor", "CONSTRUCTOR", "toString", "valueOf", "__proto__"];
   const latinSources = supportedLanguages.filter(language => languages[language].script === "Latn");
