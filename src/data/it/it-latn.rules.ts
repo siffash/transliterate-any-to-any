@@ -100,6 +100,8 @@ J > Y;
 [aeouAEOU] { i } [aeouAEOU] > y;
 [aeouAEOU] { I } [aeouAEOU] > Y;
 
+[^[:L:][:M:]] { h } [^[:L:][:M:]] > h;
+[^[:L:][:M:]] { H } [^[:L:][:M:]] > H;
 H ([:L:]) >| &Any-Upper($1);
 [hH] > ;
 

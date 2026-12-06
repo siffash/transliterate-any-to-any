@@ -92,7 +92,7 @@ g > gu;
 h > hu;
 [lr] > ru;
 m > mu;
-n > n;
+n > ン;
 p > pu;
 [sx] > su;
 t > to;

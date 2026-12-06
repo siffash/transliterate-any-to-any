@@ -8,6 +8,9 @@ export const normalizeInput = <T extends Text>(text: T, from: Language): T => {
   const normalize = (s: string) => {
     const normalized = s
       .replace(/['‘`´ʼʻ′＇]/g, "’")
+      .replace(/(?=\p{Script=Latin})[\p{Lm}\p{Lo}]/gu, letter =>
+        script === "Latn" ? letter.normalize("NFKC") : letter,
+      )
       .normalize("NFD")
       .replace(/[аеиоуыэюяъієәөұү]\p{M}*[\u0300\u0301]\p{M}*/giu, vowel => {
         const composed = vowel.normalize("NFC").replace(/[\u0300\u0301]/g, "");

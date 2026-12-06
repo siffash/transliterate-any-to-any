@@ -8,6 +8,7 @@ nh > ɲ;
 rr > ʁ;
 ale { x } andr > ʃ;
 [lns] { r > ʁ;
+[^[:L:][:M:]] { h } [^[:L:][:M:]] > h;
 h > ;
 y > i;
 ll > l;

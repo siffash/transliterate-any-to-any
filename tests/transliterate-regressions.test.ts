@@ -5185,6 +5185,8 @@ describe("regressions of rule-based transliteration", () => {
     ["FALKENSTEIN, TRAUNSTEIN, WARSTEIN", "de", "ru", "ФАЛЬКЕНШТАЙН, ТРАУНШТАЙН, ВАРШТАЙН"],
     ["FALKENSTEIN, TRAUNSTEIN, WARSTEIN", "de", "uk", "ФАЛЬКЕНШТАЙН, ТРАУНШТАЙН, ВАРШТАЙН"],
     ["Դդմաշեն", "hy", "el", "Ντμασεν"],
+    ["Mala'e", "fr", "zh", "马拉埃"],
+    ["أَمیر", "fa", "en", "Amir"],
   ] as const;
 
   for (const jsImplementation of [true, false]) {

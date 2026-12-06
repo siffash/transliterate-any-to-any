@@ -3,6 +3,9 @@ export const hiIpaRules = `
 
 [।॥॰] > \\.;
 ॲ > ऍ;
+ऩ > न;
+ऱ > र;
+ऴ > ळ;
 
 ::Null;
 

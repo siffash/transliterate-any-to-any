@@ -3,6 +3,7 @@ export const hiEnRules = `
 
 [।॥॰] > \\.;
 ॲ > ऍ;
+[नरळ] { ़ > ;
 ँ > ं;
 
 ::Null;

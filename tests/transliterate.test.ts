@@ -241,6 +241,10 @@ describe("source text validation", () => {
     ["fr", "Montre\u0301al", "Montr\u00e9al"],
     ["fr", "\uff2d\uff4f\uff4e\uff54\uff52\u00e9\uff41\uff4c", "Montr\u00e9al"],
     ["de", "Preu\u017f\u017fen", null],
+    ["fr", "All\u00e9e du 5\u1d49", "All\u00e9e du 5e"],
+    ["fr", "1\u1d49\u02b3 Mai", "1er Mai"],
+    ["es", "Calle 1\u00aa", "Calle 1a"],
+    ["pt", "Rua 1\u00ba de Maio", "Rua 1o de Maio"],
   ] as const)(
     "accepts %s %s exactly when validateLanguage does, reading it as %s",
     async (from, text, canonical) => {
@@ -253,6 +257,55 @@ describe("source text validation", () => {
       }
     },
   );
+});
+
+describe("standalone letters", () => {
+  it.each([
+    ["fr", ["D", "e", "H", "p", "S", "t", "X", "D-Day", "Saint-D"]],
+    ["es", ["H", "h"]],
+    ["ca", ["H", "h"]],
+    ["it", ["H", "h"]],
+    ["pt", ["H", "h"]],
+    ["de", ["H", "h"]],
+    ["vi", ["Q", "q", "N", "n"]],
+    ["bg", ["Ѝ", "ѝ"]],
+    ["fa", ["ا"]],
+    ["ur", ["أ"]],
+    ["hi", ["ऩ", "ऱ", "ऴ", "ऍ"]],
+  ] as const)("keep every %s letter %j in every target", async (from, letters) => {
+    for (const to of supportedLanguages) {
+      if (to === from) continue;
+      const transliterated = await transliterate([...letters], { from, to });
+      transliterated.forEach((text, i) => {
+        expect(text.replace(/[^\p{L}\p{M}]/gu, ""), `${letters[i]} → ${to}`).not.toBe("");
+        expect(validateLanguage(to, text), `${letters[i]} → ${to}: ${text}`).toBe(true);
+      });
+    }
+  });
+});
+
+describe("Devanagari letters for Dravidian sounds", () => {
+  const names = ["जैन", "कुमार", "खन्ना", "श्रीनगर", "जळगाव"];
+  const variants = names.map(name =>
+    name.replaceAll("न", "ऩ").replaceAll("र", "ऱ").replaceAll("ळ", "ऴ"),
+  );
+
+  it.each(supportedLanguages.filter(to => to !== "hi" && to !== "bn"))(
+    "read ऩ ऱ ऴ like न र ळ (hi → %s)",
+    async to => {
+      expect(await transliterate(variants, { from: "hi", to })).toEqual(
+        await transliterate(names, { from: "hi", to }),
+      );
+    },
+  );
+});
+
+describe("Urdu izafat written with a high hamza", () => {
+  it.each(supportedLanguages.filter(to => to !== "ur"))("reads ہٴ like ۂ (ur → %s)", async to => {
+    expect(await transliterate(["خانہٴ کعبہ", "نقطہٴ نظر"], { from: "ur", to })).toEqual(
+      await transliterate(["خانۂ کعبہ", "نقطۂ نظر"], { from: "ur", to }),
+    );
+  });
 });
 
 describe("words that are Object.prototype keys", () => {

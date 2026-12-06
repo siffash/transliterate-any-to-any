@@ -47,4 +47,15 @@ describe("normalizeInput", () => {
   ] as const)("composes decomposed letters in %s %s", (from, text, expected) => {
     expect(normalizeInput(text, from)).toBe(expected);
   });
+
+  it.each([
+    ["fr", "Allée du 5\u1d49", "Allée du 5e"],
+    ["fr", "1\u1d49\u02b3 Mai", "1er Mai"],
+    ["fr", "M\u1d50\u1d49", "Mme"],
+    ["fr", "5\u1d49\u0300\u1d50\u1d49", "5\u00e8me"],
+    ["es", "Calle 1\u00aa", "Calle 1a"],
+    ["it", "Via 1\u00ba Maggio", "Via 1o Maggio"],
+  ] as const)("folds superscript letters in %s %s", (from, text, expected) => {
+    expect(normalizeInput(text, from)).toBe(expected);
+  });
 });

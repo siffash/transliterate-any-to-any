@@ -43,8 +43,8 @@ export const bgItRules = `
 З > Z;
 з > z;
 
-И > I;
-и > i;
+[ИЍ] > I;
+[иѝ] > i;
 
 [ЙЬ] > J;
 [йь] > j;

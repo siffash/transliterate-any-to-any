@@ -88,7 +88,7 @@ J } [bcdđghklmnprstvxzwfj]* [iyuư] [aơ] [^[:Ll:]] > D;
 [^[:Ll:]] { ch > จ;
 [^[:Ll:]] { tr > จ;
 [^[:Ll:]] { gh > ก;
-[^[:Ll:]] { [cgk] > ก;
+[^[:Ll:]] { [cgkq] > ก;
 [^[:Ll:]] { b > บ;
 [^[:Ll:]] { đ > ด;
 [^[:Ll:]] { [dzrsx] > ซ;

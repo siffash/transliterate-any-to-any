@@ -16,6 +16,12 @@ describe("validateLanguage", () => {
       expect(validateLanguage("fr", "œuvre")).toBe(true);
     });
 
+    it("accepts superscript ordinal letters", () => {
+      expect(validateLanguage("fr", "Allée du 5\u1d49")).toBe(true);
+      expect(validateLanguage("es", "Calle 1\u00aa")).toBe(true);
+      expect(validateLanguage("pt", "Rua 1\u00ba de Maio")).toBe(true);
+    });
+
     it("rejects letters with diacritics the language doesn't use", () => {
       expect(validateLanguage("en", "café")).toBe(false);
     });
