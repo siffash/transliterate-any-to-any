@@ -129,6 +129,20 @@ const addReadings = async (
   return result;
 };
 
+const getNodeDictPath = async () => {
+  try {
+    const { createRequire } = await import(
+      /* @vite-ignore */ /* webpackIgnore: true */ "node:module"
+    );
+    const analyzerPath = createRequire(import.meta.url).resolve("kuroshiro-analyzer-kuromoji");
+    return createRequire(analyzerPath)
+      .resolve("kuromoji/package.json")
+      .replace(/package\.json$/, "dict/");
+  } catch {
+    return undefined;
+  }
+};
+
 const load = () => {
   kuroshiroPromise ??= (async () => {
     const { resolveCjsDefault } = await import("helpers/resolveCjsDefault");
@@ -137,7 +151,7 @@ const load = () => {
     const { isNode, isDeno, isBun } = await import("browser-or-node");
     const kuroshiro = new Kuroshiro();
     const analyzer = new KuromojiAnalyzer({
-      dictPath: isNode || isDeno || isBun ? undefined : __KUROMOJI_DICT_URL__,
+      dictPath: isNode || isDeno || isBun ? await getNodeDictPath() : __KUROMOJI_DICT_URL__,
     });
     const parse = analyzer.parse.bind(analyzer);
     analyzer.parse = async (text: string) =>
