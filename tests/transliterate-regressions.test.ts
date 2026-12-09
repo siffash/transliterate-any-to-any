@@ -1694,6 +1694,8 @@ describe("regressions of rule-based transliteration", () => {
     ["Colchester, Kinnear, Fife", "en", "ru", "Колчестер, Киннир, Файф"],
     ["Elizabeth Debicki", "en", "ru", "Элизабет Дебики"],
     ["Elizabeth Debicki", "en", "bg", "Елизабет Дебики"],
+    ["O'Connor, Oxford", "en", "bg", "О'Конър, Оксфорд"],
+    ["Worthing, Workington, Worksop", "en", "bg", "Уъртинг, Уъркингтън, Уърксоп"],
     ["Mike, Spain, Joyce", "en", "sr", "Majk, Spejn, Džojs"],
     ["Mike, Spain, Joyce", "en", "bs", "Majk, Spejn, Džojs"],
     ["Mike, Spain, Joyce", "en", "cs", "Majk, Spejn, Džojs"],

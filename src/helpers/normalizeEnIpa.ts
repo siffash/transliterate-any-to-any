@@ -275,6 +275,11 @@ export const airRestoreRules: RestoreIpaRule[] = [
 
 export const bgRestoreRules: RestoreIpaRule[] = [
   ...airRestoreRules,
+  {
+    ipaCharToBeReplaced: ["ɝ$", "ɚ$"],
+    lettersToRestore: Object.fromEntries([..."bcdfghjklmnpqrstvxz"].map(c => [c + "or", "ɝ"])),
+  },
+  { ipaCharToBeReplaced: ["wɝ", "wɚ"], lettersToRestore: { wor: "wɝ" } },
   { ipaCharToBeReplaced: mouthIpa, lettersToRestore: { mouth: "məθ" } },
   { ipaCharToBeReplaced: boroughIpa, lettersToRestore: { orough: "əɹɔ" } },
   { ipaCharToBeReplaced: broughIpa, lettersToRestore: { rough: "ɹɔ" } },
