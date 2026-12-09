@@ -397,6 +397,38 @@ const eIRestoreRules: RestoreIpaRule[] = [
   ]),
 ];
 
+const awVowels: Record<string, string> = { a: "a", e: "ɛ", i: "ɪ", o: "ɔ", u: "u" };
+const awHiatusIpa = ["ə", "ɑ", "æ", "ɪ", "i", "ɛ", "oʊ", "u", "ʊ", "ʌ"];
+
+const awVowelRestoreRules: RestoreIpaRule[] = [
+  {
+    ipaCharToBeReplaced: awHiatusIpa.map(v => "əɔ" + v),
+    lettersToRestore: { awawa: "awawa" },
+    keepStress: true,
+  },
+  {
+    ipaCharToBeReplaced: ["ɝ", "ɚ"].flatMap(r =>
+      awHiatusIpa.flatMap(v => ["ɔ" + r + v, "ə" + r + v]),
+    ),
+    lettersToRestore: Object.fromEntries(
+      Object.entries(awVowels).flatMap(([letter, ipa]) =>
+        Object.entries({ ...awVowels, i: "i", y: "i" }).map(([next, nextIpa]) => [
+          "aw" + letter + "r" + next,
+          "aw" + ipa + "ɹ" + nextIpa,
+        ]),
+      ),
+    ),
+    keepStress: true,
+  },
+  {
+    ipaCharToBeReplaced: awHiatusIpa.flatMap(v => ["ɔ" + v, "ə" + v]),
+    lettersToRestore: Object.fromEntries(
+      Object.entries(awVowels).map(([letter, ipa]) => ["aw" + letter, "aw" + ipa]),
+    ),
+    keepStress: true,
+  },
+];
+
 export const normalizeEnIpa = (
   originalWord: string,
   ipaWord: string,
@@ -405,6 +437,7 @@ export const normalizeEnIpa = (
 ): string => {
   const rules: RestoreIpaRule[] = [
     ...mouthRestoreRules,
+    ...awVowelRestoreRules,
     { ipaCharToBeReplaced: ["iɪ", "əɪ"], lettersToRestore: { ee: "iː" } },
     { ipaCharToBeReplaced: "ɑ", lettersToRestore: { aa: "aː" } },
     { ipaCharToBeReplaced: "i", lettersToRestore: { ee: "iː" } },
