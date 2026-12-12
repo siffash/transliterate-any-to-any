@@ -139,6 +139,10 @@ export const orrRestoreRules: RestoreIpaRule[] = [
   { ipaCharToBeReplaced: ["ɝɹ", "ɚɹ"], lettersToRestore: { orr: "ɔɹɹ" } },
 ];
 
+export const irrRestoreRules: RestoreIpaRule[] = [
+  { ipaCharToBeReplaced: ["ɝɹ", "ɚɹ", "ɝ", "ɚ"], lettersToRestore: { irr: "ɪɹɹ" } },
+];
+
 export const sRestoreRules: RestoreIpaRule[] = [
   { ipaCharToBeReplaced: "z", lettersToRestore: { s: "s" } },
 ];
@@ -216,6 +220,7 @@ export const geminateRestoreRules: RestoreIpaRule[] = [
   ...ellRestoreRules,
   ...ettRestoreRules,
   ...orrRestoreRules,
+  ...irrRestoreRules,
   ...ettIRestoreRules,
 ];
 
@@ -228,14 +233,14 @@ export const geminateSingleRestoreRules: RestoreIpaRule[] = [
   { ipaCharToBeReplaced: "aɪt", lettersToRestore: { ett: "aɪt" }, keepStress: true, window: 2 },
   { ipaCharToBeReplaced: "ɔɪt", lettersToRestore: { ett: "ɔɪt" }, keepStress: true, window: 2 },
   { ipaCharToBeReplaced: "ɪt", lettersToRestore: { ett: "et" }, keepStress: true, window: 1 },
-  { ipaCharToBeReplaced: ["ɝɹ", "ɚɹ"], lettersToRestore: { orr: "ɔɹ" } },
+  { ipaCharToBeReplaced: ["ɝɹ", "ɚɹ"], lettersToRestore: { orr: "ɔɹ", irr: "ɪɹ" } },
 ];
 
-const rVowels = { ar: "ɑɹ", or: "oɹ", ir: "ɪɹ" };
+const rVowels = { ar: "ɑɹ", or: "oɹ", ir: "ɪɹ", irr: "ɪɹ" };
 export const koRVowelRestoreRules: RestoreIpaRule[] = [
   { ipaCharToBeReplaced: ["ɝ$", "ɚ$"], lettersToRestore: { ir: "iɹɨ" } },
   {
-    ipaCharToBeReplaced: ["ɝə", "ɚə"],
+    ipaCharToBeReplaced: ["ɝə", "ɚə", "ɝɹə", "ɚɹə"],
     lettersToRestore: Object.fromEntries(
       Object.entries(rVowels).flatMap(([letters, ipa]) =>
         Object.entries({ a: "a", i: "i", o: "ɔ", u: "u" }).map(([vowel, vowelIpa]) => [
@@ -246,13 +251,13 @@ export const koRVowelRestoreRules: RestoreIpaRule[] = [
     ),
   },
   {
-    ipaCharToBeReplaced: ["ɝoʊ", "ɚoʊ", "ɝo", "ɚo"],
+    ipaCharToBeReplaced: ["ɝoʊ", "ɚoʊ", "ɝo", "ɚo", "ɝɹoʊ", "ɚɹoʊ", "ɝɹo", "ɚɹo"],
     lettersToRestore: Object.fromEntries(
       Object.entries(rVowels).map(([letters, ipa]) => [letters + "o", ipa + "o"]),
     ),
   },
   {
-    ipaCharToBeReplaced: ["ɝi", "ɚi", "ɝɪ", "ɚɪ"],
+    ipaCharToBeReplaced: ["ɝi", "ɚi", "ɝɪ", "ɚɪ", "ɝɹi", "ɚɹi", "ɝɹɪ", "ɚɹɪ"],
     lettersToRestore: Object.fromEntries(
       Object.entries(rVowels).flatMap(([letters, ipa]) =>
         ["i", "y"].map(vowel => [letters + vowel, ipa + "i"]),
@@ -275,6 +280,10 @@ export const airRestoreRules: RestoreIpaRule[] = [
 
 export const bgRestoreRules: RestoreIpaRule[] = [
   ...airRestoreRules,
+  {
+    ipaCharToBeReplaced: "^ɝ",
+    lettersToRestore: Object.fromEntries([..."bcdfghjklmnpqstvwxz"].map(c => ["ir" + c, "ɝ"])),
+  },
   {
     ipaCharToBeReplaced: ["ɝ$", "ɚ$"],
     lettersToRestore: Object.fromEntries([..."bcdfghjklmnpqrstvxz"].map(c => [c + "or", "ɝ"])),
@@ -530,6 +539,7 @@ export const normalizeEnIpa = (
     { ipaCharToBeReplaced: "ɹəɫ", lettersToRestore: { rl: "ɹɫ" } },
     ...arOrRestoreRules,
     ...irRestoreRules,
+    ...irrRestoreRules,
     { ipaCharToBeReplaced: ["aɝ", "aɚ"], lettersToRestore: { yrr: "ɪɹ", yr: "aɪɹ", ir: "aɪɹ" } },
     { ipaCharToBeReplaced: ["ɝ", "ɚ"], lettersToRestore: { ro: "ɹo" } },
     { ipaCharToBeReplaced: "nu", lettersToRestore: { new: "nju" } },

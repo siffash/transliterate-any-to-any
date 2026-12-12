@@ -82,7 +82,7 @@
     "@pcampus/thai-romanization": "^1.0.0",
     "aromanize": "^0.1.5",
     "browser-or-node": "^3.0.0",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "hangul-js": "^0.2.6",
     "hanviet-pinyin-words": "^2.1.7",
     "intl-segmenter": "^1.0.0",
