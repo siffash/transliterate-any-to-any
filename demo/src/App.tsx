@@ -14,6 +14,8 @@ import {
 } from "@mui/material";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
+import AndroidIcon from "@mui/icons-material/Android";
+import ExtensionIcon from "@mui/icons-material/Extension";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
@@ -26,7 +28,7 @@ import { OneScreenTransliterator } from "./components/OneScreenTransliterator";
 import { useColorMode } from "./hooks/useColorMode";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
-import { LINKS, SCATTER } from "./constants";
+import { IS_IOS, LINKS, SCATTER } from "./constants";
 
 const ONE_SCREEN_QUERY = "(max-width: 1023.95px), (hover: none) and (pointer: coarse)";
 
@@ -175,6 +177,30 @@ export default function App() {
                   label="npm package"
                   variant="outlined"
                 />
+                {!IS_IOS && (
+                  <>
+                    <Chip
+                      component="a"
+                      href={LINKS.googlePlay}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      clickable
+                      icon={<AndroidIcon />}
+                      label="Android app"
+                      variant="outlined"
+                    />
+                    <Chip
+                      component="a"
+                      href={LINKS.chromeWebStore}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      clickable
+                      icon={<ExtensionIcon />}
+                      label="Chrome extension"
+                      variant="outlined"
+                    />
+                  </>
+                )}
                 <Chip
                   component="a"
                   href={LINKS.article}

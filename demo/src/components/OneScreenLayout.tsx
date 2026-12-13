@@ -9,7 +9,9 @@ import {
   Typography,
   useMediaQuery,
 } from "@mui/material";
+import AndroidIcon from "@mui/icons-material/Android";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
+import ExtensionIcon from "@mui/icons-material/Extension";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
@@ -18,19 +20,30 @@ import MenuBookIcon from "@mui/icons-material/MenuBook";
 import PrivacyTipIcon from "@mui/icons-material/PrivacyTip";
 import type { ColorMode } from "../hooks/useColorMode";
 import { useVisualViewport } from "../hooks/useVisualViewport";
-import { LINKS } from "../constants";
+import { IS_ANDROID, IS_IOS, LINKS } from "../constants";
 
 export type FooterLink = { label: string; href: string; icon: ReactNode };
 
-export const FOOTER_LINKS: FooterLink[] = [
+const BASE_FOOTER_LINKS: FooterLink[] = [
   { label: "Source code", href: LINKS.sourceCode, icon: <GitHubIcon /> },
   { label: "npm", href: LINKS.package, icon: <Inventory2Icon /> },
   { label: "About", href: LINKS.article, icon: <MenuBookIcon /> },
+];
+
+const STORE_LINKS: FooterLink[] = IS_ANDROID
+  ? [{ label: "Android", href: LINKS.googlePlay, icon: <AndroidIcon /> }]
+  : IS_IOS
+    ? []
+    : [{ label: "Chrome", href: LINKS.chromeWebStore, icon: <ExtensionIcon /> }];
+
+export const FOOTER_LINKS: FooterLink[] = [
+  ...BASE_FOOTER_LINKS,
+  ...STORE_LINKS,
   { label: "Support", href: LINKS.support, icon: <FavoriteIcon /> },
 ];
 
 export const APP_FOOTER_LINKS: FooterLink[] = [
-  ...FOOTER_LINKS.filter(link => link.href !== LINKS.support),
+  ...BASE_FOOTER_LINKS,
   { label: "Privacy", href: LINKS.privacy, icon: <PrivacyTipIcon /> },
 ];
 

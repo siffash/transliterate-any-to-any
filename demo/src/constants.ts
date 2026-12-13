@@ -7,10 +7,18 @@ export const LINKS = {
   package: "https://www.npmjs.com/package/transliterate-any-to-any",
   article: "https://realpandablog.wordpress.com/2026/09/03/transliterate-any-to-any/",
   support: "https://github.com/sponsors/siffash",
+  googlePlay: "https://play.google.com/store/apps/details?id=com.transliterate_any_to_any",
+  chromeWebStore:
+    "https://chromewebstore.google.com/detail/transliterate-between-52/odmcmcjgiepeehbblcmacnccooejikka",
   privacy: `${SITE_URL}privacy.html`,
   spelling:
     "https://github.com/siffash/transliterate-any-to-any/blob/main/docs/transliterating-to-latin.md#transliterating-to-latin-script-languages",
 };
+
+export const IS_ANDROID = /Android/i.test(navigator.userAgent);
+export const IS_IOS =
+  /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 export const AUTO_DETECT = "auto";
 export type SourceLanguage = Language | typeof AUTO_DETECT;

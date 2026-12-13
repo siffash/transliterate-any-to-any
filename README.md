@@ -4,7 +4,7 @@
 
 A TypeScript library for [orthographic transcription](https://en.wikipedia.org/wiki/Orthographic_transcription) between [52 languages](#supported-languages)
 
-###### 🚀 [Playground](https://transliterate-any-to-any.js.org) · 📦 [npm package](https://www.npmjs.com/package/transliterate-any-to-any) · 📖 [Read the article](https://realpandablog.wordpress.com/2026/09/03/transliterate-any-to-any/)
+###### 🚀 [Playground](https://transliterate-any-to-any.js.org) · 📱 [Android app](https://play.google.com/store/apps/details?id=com.transliterate_any_to_any) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/transliterate-between-52/odmcmcjgiepeehbblcmacnccooejikka) · 📦 [npm package](https://www.npmjs.com/package/transliterate-any-to-any) · 📖 [Read the article](https://realpandablog.wordpress.com/2026/09/03/transliterate-any-to-any/)
 
 </div>
 
@@ -24,6 +24,7 @@ A TypeScript library for [orthographic transcription](https://en.wikipedia.org/w
 - Dynamically imports only the libraries/mappings/rules/dictionaries needed for the given language pair.
 - Supports batching - you can pass an array of strings.
 - Works in browser - but it's recommended to be used in a Web Worker (see the [demo implementation](https://github.com/siffash/transliterate-any-to-any/tree/main/demo)).
+- Also available as an offline [Android app](https://play.google.com/store/apps/details?id=com.transliterate_any_to_any) and a [Chrome extension](https://chromewebstore.google.com/detail/transliterate-between-52/odmcmcjgiepeehbblcmacnccooejikka), both built from the [demo](https://github.com/siffash/transliterate-any-to-any/tree/main/demo).
 
 <a id="examples"></a>
 
