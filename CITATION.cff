@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "transliterate-any-to-any"
+type: software
+authors:
+  - family-names: "Sivashtenko"
+    given-names: "Anton"
+    orcid: "https://orcid.org/0009-0006-9176-2829"
+repository-code: "https://github.com/siffash/transliterate-any-to-any"
+url: "https://transliterate-any-to-any.js.org"
+license: Apache-2.0
+keywords:
+  - transliteration
+  - romanization
+  - proper names
+  - toponyms
+  - TypeScript

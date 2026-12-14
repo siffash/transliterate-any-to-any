@@ -251,3 +251,12 @@ if (!validateLanguage("en", "ლევან")) {
 - [hanviet-pinyin-words](https://github.com/ph0ngp/hanviet-pinyin-words) - for handling Vietnamese
 - [phonemize](https://github.com/hans00/phonemize) - for converting some languages to IPA
 - [icu-transliterator](https://github.com/longnow/node-icu-transliterator) - for verifying the JS implementation of [ICU](https://icu.unicode.org/)'s [RuleBasedTransliterator (RBT)](https://unicode-org.github.io/icu/userguide/transforms/)
+
+## 🤝 Contributing & Support
+
+- Report a wrong spelling or a bug in [Issues](https://github.com/siffash/transliterate-any-to-any/issues), ask questions in [Discussions](https://github.com/siffash/transliterate-any-to-any/discussions).
+- See [CONTRIBUTING.md](https://github.com/siffash/transliterate-any-to-any/blob/main/.github/CONTRIBUTING.md) for how to contribute and [CODE_OF_CONDUCT.md](https://github.com/siffash/transliterate-any-to-any/blob/main/.github/CODE_OF_CONDUCT.md) for the code of conduct.
+
+## 📝 Citation
+
+If you use this library in research, please cite it using [CITATION.cff](https://github.com/siffash/transliterate-any-to-any/blob/main/CITATION.cff) (GitHub's "Cite this repository" button).
