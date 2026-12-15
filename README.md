@@ -2,9 +2,9 @@
 
 # transliterate-any-to-any
 
-A TypeScript library for [orthographic transcription](https://en.wikipedia.org/wiki/Orthographic_transcription) between [52 languages](#supported-languages)
+TypeScript library for [orthographic transcription](https://en.wikipedia.org/wiki/Orthographic_transcription) between [52 languages](#supported-languages)
 
-###### 🚀 [Playground](https://transliterate-any-to-any.js.org) · 📱 [Android app](https://play.google.com/store/apps/details?id=com.transliterate_any_to_any) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/transliterate-between-52/odmcmcjgiepeehbblcmacnccooejikka) · 📦 [npm package](https://www.npmjs.com/package/transliterate-any-to-any) · 📖 [Read the article](https://realpandablog.wordpress.com/2026/09/03/transliterate-any-to-any/)
+###### 🚀 [Playground](https://transliterate-any-to-any.js.org) · 📱 [Android app](https://play.google.com/store/apps/details?id=com.transliterate_any_to_any) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/transliterate-between-52/odmcmcjgiepeehbblcmacnccooejikka) · 📍 [OSM tool](https://github.com/siffash/osm-transliterator)
 
 </div>
 
@@ -25,6 +25,16 @@ A TypeScript library for [orthographic transcription](https://en.wikipedia.org/w
 - Supports batching - you can pass an array of strings.
 - Works in browser - but it's recommended to be used in a Web Worker (see the [demo implementation](https://github.com/siffash/transliterate-any-to-any/tree/main/demo)).
 - Also available as an offline [Android app](https://play.google.com/store/apps/details?id=com.transliterate_any_to_any) and a [Chrome extension](https://chromewebstore.google.com/detail/transliterate-between-52/odmcmcjgiepeehbblcmacnccooejikka), both built from the [demo](https://github.com/siffash/transliterate-any-to-any/tree/main/demo).
+- Used by [osm-transliterator](https://github.com/siffash/osm-transliterator) to fill missing `name:<lang>` tags in OpenStreetMap data.
+- Read more about [background, design decisions and examples](https://realpandablog.wordpress.com/2026/09/03/transliterate-any-to-any/).
+
+<a id="installation"></a>
+
+## 📥 Installation
+
+```bash
+npm install transliterate-any-to-any
+```
 
 <a id="examples"></a>
 
@@ -256,7 +266,3 @@ if (!validateLanguage("en", "ლევან")) {
 
 - Report a wrong spelling or a bug in [Issues](https://github.com/siffash/transliterate-any-to-any/issues), ask questions in [Discussions](https://github.com/siffash/transliterate-any-to-any/discussions).
 - See [CONTRIBUTING.md](https://github.com/siffash/transliterate-any-to-any/blob/main/.github/CONTRIBUTING.md) for how to contribute and [CODE_OF_CONDUCT.md](https://github.com/siffash/transliterate-any-to-any/blob/main/.github/CODE_OF_CONDUCT.md) for the code of conduct.
-
-## 📝 Citation
-
-If you use this library in research, please cite it using [CITATION.cff](https://github.com/siffash/transliterate-any-to-any/blob/main/CITATION.cff) (GitHub's "Cite this repository" button).

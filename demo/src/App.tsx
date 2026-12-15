@@ -208,7 +208,7 @@ export default function App() {
                   rel="noopener noreferrer"
                   clickable
                   icon={<MenuBookIcon />}
-                  label="Read the article"
+                  label="About"
                   variant="outlined"
                 />
                 <Chip
