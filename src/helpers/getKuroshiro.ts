@@ -1,4 +1,5 @@
 import type { KuromojiToken } from "kuroshiro-analyzer-kuromoji";
+import { jaGivenNamesMap } from "data/ja/ja-given-names.map";
 import { jaReadingsMap } from "data/ja/ja-readings.map";
 
 type Analyzer = { parse(text: string): Promise<KuromojiToken[]> };
@@ -129,6 +130,39 @@ const addReadings = async (
   return result;
 };
 
+const HAN = /^\p{scx=Han}+$/u;
+
+const isPersonName = (token: KuromojiToken | undefined, kind: "姓" | "名") =>
+  token?.pos_detail_2 === "人名" && token.pos_detail_3 === kind;
+
+const readGivenNames = (tokens: KuromojiToken[]) => {
+  const result: KuromojiToken[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    result.push(tokens[i]);
+    if (!isPersonName(tokens[i], "姓") || !isPersonName(tokens[i + 1], "名")) continue;
+    let end = i + 1;
+    while (end < tokens.length && HAN.test(tokens[end].surface_form)) end++;
+    const given = tokens.slice(i + 1, end);
+    const surface = given.map(token => token.surface_form).join("");
+    const reading = jaGivenNamesMap[surface];
+    if (
+      !Object.hasOwn(jaGivenNamesMap, surface) ||
+      (given.length === 1 && given[0].reading === reading)
+    ) {
+      continue;
+    }
+    result.push({
+      ...given[0],
+      surface_form: surface,
+      basic_form: surface,
+      reading,
+      pronunciation: toPronunciation(reading),
+    });
+    i = end - 1;
+  }
+  return result;
+};
+
 const getNodeDictPath = async () => {
   try {
     const { createRequire } = await import(
@@ -155,7 +189,9 @@ const load = () => {
     });
     const parse = analyzer.parse.bind(analyzer);
     analyzer.parse = async (text: string) =>
-      joinSokuon(lengthenKana((await addReadings(await parse(text), parse)).map(restoreLongI)));
+      joinSokuon(
+        lengthenKana(readGivenNames(await addReadings(await parse(text), parse)).map(restoreLongI)),
+      );
     await kuroshiro.init(analyzer);
     return { kuroshiro, analyzer };
   })().catch(e => {

@@ -90,6 +90,60 @@ const splitCompound = (tokenizer: Tokenizer, token: KuromojiToken): KuromojiToke
   return parts.flatMap(part => splitCompound(tokenizer, part));
 };
 
+type Word = { segment: string; isWordLike: boolean; tokens?: KuromojiToken[] };
+
+const KANA = /^[\p{scx=Hiragana}\p{scx=Katakana}]+$/u;
+
+const isSurname = (word?: Word) => {
+  const token = word?.tokens?.at(-1);
+  return token?.pos_detail_2 === "人名" && token.pos_detail_3 === "姓";
+};
+
+const isCopula = (word: Word) => {
+  const token = word.tokens?.[0];
+  return token?.pos === "助動詞" && COPULAS.has(token.basic_form);
+};
+
+const PARTICLE_SOUNDS: Record<string, string> = { ハ: "ワ", ヘ: "エ" };
+
+const readAsWritten = (token: KuromojiToken) =>
+  token.pos === "助詞" && token.reading && PARTICLE_SOUNDS[token.reading] === token.pronunciation
+    ? { ...token, pronunciation: token.reading }
+    : token;
+
+const joinKanaRuns = (words: Word[]) => {
+  const result: Word[] = [];
+  let run: Word[] = [];
+  const flush = () => {
+    if (run.length > 1 && run.every(word => KANA.test(word.segment))) {
+      const joined: Word[] = [];
+      for (const word of run) {
+        const last = joined.at(-1);
+        if (last && !isSurname(last) && !isCopula(word)) {
+          last.segment += word.segment;
+          last.tokens = last.tokens && word.tokens && [...last.tokens, ...word.tokens];
+        } else {
+          joined.push({ ...word });
+        }
+      }
+      result.push(...joined.map(word => ({ ...word, tokens: word.tokens?.map(readAsWritten) })));
+    } else {
+      result.push(...run);
+    }
+    run = [];
+  };
+  for (const word of words) {
+    if (word.isWordLike) {
+      run.push(word);
+    } else {
+      flush();
+      result.push(word);
+    }
+  }
+  flush();
+  return result;
+};
+
 export const segmentJapanese = async (text: string) => {
   const analyzer = await getKuromojiAnalyzer();
   const tokenizer = (analyzer as unknown as { _analyzer: Tokenizer })._analyzer;
@@ -100,7 +154,7 @@ export const segmentJapanese = async (text: string) => {
         : [token];
     return parts.map(part => ({ token: part, inContext: parts.length === 1 }));
   });
-  const words: { segment: string; isWordLike: boolean; tokens?: KuromojiToken[] }[] = [];
+  const words: Word[] = [];
   let joinsNext = false;
   for (const { token, inContext } of tokens) {
     const last = words.at(-1);
@@ -132,5 +186,5 @@ export const segmentJapanese = async (text: string) => {
     });
     joinsNext = false;
   }
-  return words;
+  return joinKanaRuns(words);
 };
