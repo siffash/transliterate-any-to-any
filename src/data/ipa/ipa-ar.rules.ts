@@ -1,7 +1,7 @@
 export const ipaArRules = `
 ::Null;
 
-[^[:L:][:M:]] { [ʔʼ] > ;
+[^[:L:][:M:]] [ˈˌ]? { [ʔʼ] > ;
 [ˈˌ] [bcdfɡghjklmnpqrstvwxzʃʒθðɹɫŋ]* { ɝ > ɝ;
 ɝ > ɚ;
 

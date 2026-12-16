@@ -1,5 +1,16 @@
 import { Text } from "types";
 
+export const markGeresh = (text: string) =>
+  text.replace(
+    /(?<=[גזצץתדח])['’׳]|(?<=[עט])['’׳](?=[\u05D0-\u05EA])/g,
+    (mark: string, offset: number, whole: string) =>
+      mark !== "׳" &&
+      !/^[\p{L}\p{M}]/u.test(whole.slice(offset + 1)) &&
+      /(?<![\p{L}\p{M}])['’‘][^'’‘׳\n]*$/u.test(whole.slice(0, offset))
+        ? mark
+        : "׳",
+  );
+
 export const heIpa = async <T = Text>(
   text: Text,
   {
@@ -8,7 +19,7 @@ export const heIpa = async <T = Text>(
   }: { addVowels?: boolean; pharyngealHet?: boolean } = {},
 ): Promise<T> => {
   const { mapText } = await import("helpers/convertText");
-  const { heIpaMap, charMap } = await import("data/he/he-ipa.map");
+  const { heIpaMap, heIpaNamesMap, charMap } = await import("data/he/he-ipa.map");
   const { filterIpa } = await import("helpers/filterIpa");
 
   const MARKS = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
@@ -27,6 +38,30 @@ export const heIpa = async <T = Text>(
     "\u05C7": "o",
   };
   const DAGESH_STOPS: Record<string, string> = { ב: "b", כ: "k", ך: "k", פ: "p", ף: "p" };
+  const LETTER_NAMES: Record<string, string> = {
+    א: "ˈalef",
+    ב: "bet",
+    ג: "ˈɡimel",
+    ד: "ˈdalet",
+    ה: "he",
+    ו: "vav",
+    ז: "ˈzajin",
+    ח: "χet",
+    ט: "tet",
+    י: "jud",
+    כ: "kaf",
+    ל: "ˈlamed",
+    מ: "mem",
+    נ: "nun",
+    ס: "ˈsameχ",
+    ע: "ˈajin",
+    פ: "pe",
+    צ: "ˈt͡sadi",
+    ק: "kuf",
+    ר: "ʁeʃ",
+    ש: "ʃin",
+    ת: "tav",
+  };
 
   const pointedIpa = (word: string): string => {
     const letters = [...word.matchAll(/([\u05D0-\u05EA])([\u0591-\u05BD\u05BF-\u05C7]*)/g)].map(
@@ -78,6 +113,10 @@ export const heIpa = async <T = Text>(
           : word,
     );
     text = text.replace(MARKS, "");
+    text = text.replace(
+      /(?<=[\u05D0-\u05EA]['’׳]?[\s-]+)([אבגדהוזחטיכלמנסעפצקרשת])['’׳](?![\p{L}\p{M}]|\s+[\u05D0-\u05EA])/gu,
+      (_, letter: string) => (pharyngealHet && letter === "ח" ? "ħet" : LETTER_NAMES[letter]),
+    );
     const SINGLE_PREFIXES = ["ו", "ב", "כ", "ל", "מ", "ה"];
     const DOUBLE_PREFIXES = ["וב", "וכ", "ול", "ומ", "וה", "שה", "מה"];
 
@@ -92,9 +131,7 @@ export const heIpa = async <T = Text>(
         processedText = processedText.replace(regex, filterIpa(heIpaMap[key], key, "he"));
       }
 
-      const tokens = processedText
-        .replace(/(?<=[גזצץתדח])['’׳]/g, "׳")
-        .split(/([^\u0590-\u05FF]+)/);
+      const tokens = markGeresh(processedText).split(/([^\u0590-\u05FF]+)/);
 
       return tokens
         .map(token => {
@@ -103,22 +140,28 @@ export const heIpa = async <T = Text>(
           }
           const ipa = processWord(token.replaceAll("׳", "'"));
           if (!pharyngealHet) return ipa;
-          const het = token.includes("ח") && !/[כך]/.test(token) ? ipa.replace(/[χx]/g, "ħ") : ipa;
-          return token.includes("ע") && !token.includes("א") ? het.replace(/ʔ/g, "ʕ") : het;
+          const het = /ח(?!׳)/.test(token) && !/[כך]/.test(token) ? ipa.replace(/[χx]/g, "ħ") : ipa;
+          return /ע(?!׳)/.test(token) && !token.includes("א") ? het.replace(/ʔ/g, "ʕ") : het;
         })
         .join("");
     };
 
+    const lookup = (word: string) => heIpaMap[word] || heIpaNamesMap[word];
+    const stemLookup = (prefix: string, stem: string) =>
+      heIpaMap[stem] ||
+      (prefix.endsWith("ה") && !/^ו(?!ו)/.test(stem) ? heIpaNamesMap[stem] : undefined);
+
     const processWord = (word: string): string => {
-      if (heIpaMap[word]) {
-        return filterIpa(heIpaMap[word], word, "he");
+      if (lookup(word)) {
+        return filterIpa(lookup(word), word, "he");
       }
 
       for (const prefix of DOUBLE_PREFIXES) {
         if (word.startsWith(prefix) && word.length > prefix.length) {
           const stem = word.slice(prefix.length);
-          if (heIpaMap[stem]) {
-            return applyPrefix(prefix, filterIpa(heIpaMap[stem], stem, "he"), stem);
+          const ipa = stemLookup(prefix, stem);
+          if (ipa) {
+            return applyPrefix(prefix, filterIpa(ipa, stem, "he"), stem);
           }
         }
       }
@@ -126,8 +169,9 @@ export const heIpa = async <T = Text>(
       for (const prefix of SINGLE_PREFIXES) {
         if (word.startsWith(prefix) && word.length > prefix.length) {
           const stem = word.slice(prefix.length);
-          if (heIpaMap[stem]) {
-            return applyPrefix(prefix, filterIpa(heIpaMap[stem], stem, "he"), stem);
+          const ipa = stemLookup(prefix, stem);
+          if (ipa) {
+            return applyPrefix(prefix, filterIpa(ipa, stem, "he"), stem);
           }
         }
       }
@@ -198,6 +242,11 @@ export const heIpa = async <T = Text>(
       processed = processed.replace(/ג'/g, "d͡ʒ");
       processed = processed.replace(/ז'/g, "ʒ");
       processed = processed.replace(/[צץ]'/g, "t͡ʃ");
+      processed = processed.replace(/ח'/g, "χ");
+      processed = processed.replace(/ע'/g, "ɣ");
+      processed = processed.replace(/ט'/g, "ðˤ");
+      processed = processed.replace(/ד'/g, "ð");
+      processed = processed.replace(/ת'/g, "θ");
 
       processed = processed.replace(/וו/g, "v");
       processed = processed.replace(/יי/g, "j");
@@ -216,7 +265,7 @@ export const heIpa = async <T = Text>(
       if (startsWithK) output = output.replace(/^χ/, "k");
       if (startsWithP) output = output.replace(/^f/, "p");
 
-      const sounds = output.match(/t͡s|t͡ʃ|d͡ʒ|./gu) ?? [];
+      const sounds = output.match(/t͡s|t͡ʃ|d͡ʒ|ðˤ|./gu) ?? [];
       if (addVowels && sounds.length > 1 && !sounds.some(sound => /^[aeiouɛɔəɪʊj]/.test(sound))) {
         let result = "";
         sounds.forEach((sound, i) => {

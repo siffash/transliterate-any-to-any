@@ -1,7 +1,11 @@
 import { Text } from "types";
 
 const markHet = (text: string, ipa: string) => {
-  const letters = [...text.matchAll(/ח[׳'’]?|[כךק]/g)].map(([letter]) => letter);
+  const letters = [
+    ...text
+      .replace(/(?<=[\u05D0-\u05EA]['’׳]?[\s-]+ח)['’׳](?![\p{L}\p{M}]|\s+[\u05D0-\u05EA])/gu, "")
+      .matchAll(/ח׳?|[כךק]/g),
+  ].map(([letter]) => letter);
   const sounds = [...ipa.matchAll(/[χxk]/g)];
   if (letters.length !== sounds.length) return ipa;
   let marked = ipa;
@@ -28,24 +32,34 @@ const capitalizeArticles = (text: string, latin: string, hasArticle: (word: stri
 
 export const heEn = async (text: Text) => {
   const { RBT } = await import("helpers/rbt");
-  const { heIpa } = await import("converters/he/he-ipa");
-  const { heIpaMap } = await import("data/he/he-ipa.map");
+  const { heIpa, markGeresh } = await import("converters/he/he-ipa");
+  const { heIpaMap, heIpaNamesMap } = await import("data/he/he-ipa.map");
   const { heIpaEnRules } = await import("data/he/he-ipa_en.rules");
   const { ipaEnRules } = await import("data/ipa/ipa-en.rules");
 
   const transliterator = RBT.fromRules(heIpaEnRules + ipaEnRules + "::Title;");
-  const reading = (word: string) =>
-    Object.prototype.hasOwnProperty.call(heIpaMap, word)
-      ? heIpaMap[word].replace(/[ˈˌ]/g, "").replaceAll("ɡ", "g")
+  const reading = (map: Record<string, string>, word: string) =>
+    Object.prototype.hasOwnProperty.call(map, word)
+      ? map[word].replace(/[ˈˌ]/g, "").replaceAll("ɡ", "g")
       : undefined;
   const hasArticle = (word: string) => {
     if (!/^ה[\u05D0-\u05EA]{3,}$/.test(word)) return false;
-    const stem = reading(word.slice(1));
-    const whole = reading(word);
-    return stem !== undefined && (whole === undefined || whole === `ha${stem}`);
+    const stem = reading(heIpaMap, word.slice(1));
+    const whole = reading(heIpaMap, word);
+    if (whole !== undefined) return whole === `ha${stem}`;
+    if (stem !== undefined) return true;
+    if (/^הו(?!ו)/.test(word)) return false;
+    const namesStem = reading(heIpaNamesMap, word.slice(1));
+    const namesWhole = reading(heIpaNamesMap, word);
+    if (namesStem === undefined) return false;
+    return namesWhole === undefined || (namesWhole === `ha${namesStem}` && !word.endsWith("י"));
   };
   const convert = (text: string, ipa: string) =>
-    capitalizeArticles(text, transliterator.transliterate(markHet(text, ipa)), hasArticle);
+    capitalizeArticles(
+      text,
+      transliterator.transliterate(markHet(markGeresh(text), ipa)),
+      hasArticle,
+    );
 
   if (typeof text === "string") {
     return convert(text, await heIpa<string>(text));

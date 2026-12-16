@@ -1,7 +1,7 @@
 export const ipaFaRules = `
 ::Null;
 
-[^[:L:][:M:]] { [ʔʼ] > ;
+[^[:L:][:M:]] [ˈˌ]? { [ʔʼ] > ;
 
 ::NFC;
 
