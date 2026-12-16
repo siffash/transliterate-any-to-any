@@ -1,5 +1,5 @@
 import type { KuromojiToken } from "kuroshiro-analyzer-kuromoji";
-import { jaGivenNamesMap } from "data/ja/ja-given-names.map";
+import { jaGivenNamesMap, jaSurnamesMap } from "data/ja/ja-names.map";
 import { jaReadingsMap } from "data/ja/ja-readings.map";
 
 type Analyzer = { parse(text: string): Promise<KuromojiToken[]> };
@@ -135,6 +135,40 @@ const HAN = /^\p{scx=Han}+$/u;
 const isPersonName = (token: KuromojiToken | undefined, kind: "姓" | "名") =>
   token?.pos_detail_2 === "人名" && token.pos_detail_3 === kind;
 
+const readSurnames = (tokens: KuromojiToken[]) => {
+  const result: KuromojiToken[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    result.push(tokens[i]);
+    if (HAN.test(tokens[i - 1]?.surface_form ?? "")) continue;
+    let surface = "";
+    for (let end = i; end < tokens.length && HAN.test(tokens[end].surface_form); end++) {
+      surface += tokens[end].surface_form;
+      const reading = jaSurnamesMap[surface];
+      if (
+        !Object.hasOwn(jaSurnamesMap, surface) ||
+        !isPersonName(tokens[end + 1], "名") ||
+        (end === i && tokens[i].reading === reading)
+      ) {
+        continue;
+      }
+      result[result.length - 1] = {
+        ...tokens[i],
+        surface_form: surface,
+        basic_form: surface,
+        pos: "名詞",
+        pos_detail_1: "固有名詞",
+        pos_detail_2: "人名",
+        pos_detail_3: "姓",
+        reading,
+        pronunciation: toPronunciation(reading),
+      };
+      i = end;
+      break;
+    }
+  }
+  return result;
+};
+
 const readGivenNames = (tokens: KuromojiToken[]) => {
   const result: KuromojiToken[] = [];
   for (let i = 0; i < tokens.length; i++) {
@@ -190,7 +224,11 @@ const load = () => {
     const parse = analyzer.parse.bind(analyzer);
     analyzer.parse = async (text: string) =>
       joinSokuon(
-        lengthenKana(readGivenNames(await addReadings(await parse(text), parse)).map(restoreLongI)),
+        lengthenKana(
+          readGivenNames(readSurnames(await addReadings(await parse(text), parse))).map(
+            restoreLongI,
+          ),
+        ),
       );
     await kuroshiro.init(analyzer);
     return { kuroshiro, analyzer };
