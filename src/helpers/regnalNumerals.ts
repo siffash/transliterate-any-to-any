@@ -18,6 +18,8 @@ type Style = { after: Format; before: Format; attach?: boolean };
 
 const MAX = 39;
 const BEFORE = "(?=\\S)(?<=[\\p{L}\\p{M}][^\\S\\n]+)";
+const ATTACHED_BEFORE = "(?=\\S)(?<=[\\p{L}\\p{M}][^\\S\\n]*)";
+const KATAKANA_BEFORE = "(?<=\\p{scx=Katakana}[^\\S\\n]*)";
 const HYPHENATED_BEFORE = "(?=\\S)(?<=[\\p{L}\\p{M}](?:[^\\S\\n]+|-))";
 const AFTER = "(?![\\p{L}\\p{M}\\p{N}’'\\-‐])";
 const BOUNDARY = "(?<![\\p{L}\\p{M}\\p{N}’'\\-‐])";
@@ -48,6 +50,29 @@ const PREFIX_SOURCES = new Set<Language>(["hu", "tr", "az", "kk"]);
 
 const ROMAN_VALUES: Record<string, number> = { I: 1, V: 5, X: 10 };
 
+const DIGIT_SETS = [
+  "\uFF10\uFF11\uFF12\uFF13\uFF14\uFF15\uFF16\uFF17\uFF18\uFF19",
+  "\u0E50\u0E51\u0E52\u0E53\u0E54\u0E55\u0E56\u0E57\u0E58\u0E59",
+  "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669",
+];
+const DIGIT_FOLDS: Record<string, string> = Object.fromEntries(
+  DIGIT_SETS.flatMap(set => [...set].map((digit, value) => [digit, `${value}`])),
+);
+const PERSIAN_FOLDS = { ...DIGIT_FOLDS, ي: "\u06CC", ى: "\u06CC", ك: "\u06A9" };
+const FOLDS: Partial<Record<Language, Record<string, string>>> = {
+  fa: PERSIAN_FOLDS,
+  ur: { ...PERSIAN_FOLDS, ه: "\u06C1", ة: "\u06C1", ھ: "\u06C1" },
+};
+
+const foldForMatching = (text: string, from: Language) => {
+  const folds = FOLDS[from] ?? DIGIT_FOLDS;
+  return Array.from(text, char => folds[char] ?? char).join("");
+};
+
+const ORDINAL_SEPARATORS = /[\u200C\s]+/gu;
+const ORDINAL_JOINS = /[\u200C\s]+(و(?=\S))?/gu;
+const ORDINAL_JOIN = "(?:\\u200C|[^\\S\\n])*";
+
 const fromRoman = (roman: string) => {
   const digits = [...roman.replace(/І/g, "I").replace(/Х/g, "X")].map(c => ROMAN_VALUES[c]!);
   return digits.reduce((sum, d, i) => sum + (d < (digits[i + 1] ?? 0) ? -d : d), 0);
@@ -70,6 +95,16 @@ const toRoman = (n: number) =>
 const toGreek = (n: number) => `${GREEK_TENS[Math.floor(n / 10)]}${GREEK_UNITS[n % 10]}΄`;
 
 const CHINESE_DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+
+const CHINESE_NUMERAL =
+  "(?<![一二三四五六七八九十])(?=[一二三四五六七八九十])(?:[二三]?十)?[一二三四五六七八九]?";
+
+const fromChinese = (numeral: string) => {
+  const ten = numeral.indexOf("十");
+  const units = CHINESE_DIGITS.indexOf(numeral.slice(ten + 1));
+  if (ten < 0) return units;
+  return (CHINESE_DIGITS.indexOf(numeral.slice(0, ten)) || 1) * 10 + units;
+};
 
 const toChinese = (n: number) => {
   const tens = Math.floor(n / 10);
@@ -110,6 +145,41 @@ const STYLES: Partial<Record<Language, Style>> = {
   bn: fixed(n => BN_ORDINALS[n - 1]!),
 };
 
+type Reading = { pattern: string; value: (numeral: string) => number; attached?: boolean };
+
+const DIGITS = "(?<native>[1-9]|[1-3][0-9])";
+
+const ordinals = (words: string[], aliases: Record<string, number> = {}): Reading => {
+  const compact = (word: string) => word.replace(ORDINAL_SEPARATORS, "");
+  const values = new Map(words.map((word, i) => [compact(word), i + 1]));
+  Object.entries(aliases).forEach(([word, value]) => values.set(word, value));
+  const flexible = (word: string) =>
+    word.replace(ORDINAL_JOINS, (_, and) =>
+      and ? `${ORDINAL_JOIN}و${ORDINAL_JOIN}` : ORDINAL_JOIN,
+    );
+  return {
+    pattern: `(?<native>${[...words, ...Object.keys(aliases)].map(flexible).join("|")})`,
+    value: numeral => values.get(compact(numeral)) ?? 0,
+  };
+};
+
+const READINGS: Partial<Record<Language, Reading>> = {
+  zh: { pattern: `(?<native>${CHINESE_NUMERAL})世`, value: fromChinese, attached: true },
+  ja: {
+    pattern: `(?<native>[1-9]|[1-3][0-9]|${KATAKANA_BEFORE}${CHINESE_NUMERAL})世`,
+    value: numeral => Number(numeral) || fromChinese(numeral),
+    attached: true,
+  },
+  ko: { pattern: `${DIGITS}세`, value: Number, attached: true },
+  th: { pattern: `ที่[^\\S\\n]*${DIGITS}`, value: Number, attached: true },
+  he: { pattern: `ה-?${DIGITS}`, value: Number },
+  ar: { pattern: `ال[^\\S\\n]?${DIGITS}`, value: Number },
+  fa: ordinals(FA_ORDINALS, { اول: 1 }),
+  ur: ordinals(UR_ORDINALS),
+  hi: ordinals(HI_ORDINALS),
+  bn: ordinals(BN_ORDINALS),
+};
+
 const numeralPattern = (from: Language) => {
   const roman = romanSource(from);
   const dotted = DOTTED_ROMAN.has(from) || DOTTED_PREFIX.has(from);
@@ -120,7 +190,11 @@ const numeralPattern = (from: Language) => {
   if (from === "el") alternatives.push(`${CONJUNCTION_KAI}(?<greek>${GREEK_NUMERAL})${KERAIA}`);
   if (DOTTED_DIGITS.has(from)) alternatives.push("(?<digits>[1-9]|[1-3][0-9])\\.");
   const before = from === "fr" ? HYPHENATED_BEFORE : BEFORE;
-  const after = `${before}(?:${alternatives.join("|")})${AFTER}`;
+  const reading = READINGS[from];
+  const native = reading
+    ? `|${reading.attached ? ATTACHED_BEFORE : BEFORE}(?:${reading.pattern})${AFTER}`
+    : "";
+  const after = `${before}(?:${alternatives.join("|")})${AFTER}${native}`;
   const prefixes: string[] = [];
   if (PREFIX_SOURCES.has(from))
     prefixes.push(`(?<prefix>${roman})${DOTTED_PREFIX.has(from) ? "\\.?" : ""}${WORD_AHEAD}`);
@@ -170,20 +244,23 @@ export const splitRegnalNumerals = (item: string, from: Language): RegnalParts =
   const spaces: string[] = [];
   const prefixed: boolean[] = [];
   let cursor = 0;
-  for (const m of item.matchAll(getNumeralPattern(from))) {
-    const { roman, ro, greek, greekPrefix, digits, prefix } = m.groups!;
+  for (const m of foldForMatching(item, from).matchAll(getNumeralPattern(from))) {
+    const { roman, ro, greek, greekPrefix, digits, prefix, native } = m.groups!;
     const letters = greek ?? greekPrefix;
-    const value = letters
-      ? fromGreek(letters)
-      : digits
-        ? Number(digits)
-        : fromRoman((roman ?? ro ?? prefix)!);
+    const value = native
+      ? READINGS[from]!.value(native)
+      : letters
+        ? fromGreek(letters)
+        : digits
+          ? Number(digits)
+          : fromRoman((roman ?? ro ?? prefix)!);
     if (value < 1 || value > MAX) continue;
     const hyphen = item[m.index - 1] === "-";
     const head = item.slice(cursor, hyphen ? m.index - 1 : m.index);
     const piece = head.trimEnd();
     pieces.push(piece);
-    spaces.push(hyphen ? " " : head.slice(piece.length));
+    const space = head.slice(piece.length);
+    spaces.push(hyphen || (native && !space) ? " " : space);
     numerals.push(value);
     prefixed.push(isPrefixed(item, m, from));
     cursor = m.index + m[0].length;

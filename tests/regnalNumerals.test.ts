@@ -53,6 +53,13 @@ describe("regnal numeral forms of the source language", () => {
     ["Карл ХІІ", "ru", "en", "Karl XII"],
     ["Людовик ХІV", "ru", "ja", "リュドヴィク14世"],
     ["ХХ съезд", "ru", "en", "XX syezd"],
+    ["루이 14세", "ko", "ja", "ルイ14世"],
+    ["ルイ14世", "ja", "ko", "루이 14세"],
+    ["路易十四世", "zh", "ko", "루이 14세"],
+    ["کارل دوازدهم", "fa", "de", "Karl XII."],
+    ["هنری هشتم", "fa", "ur", "ہنری ہشتم"],
+    ["ہنری ہشتم", "ur", "fa", "هنری هشتم"],
+    ["एलिज़ाबेथ द्वितीय", "hi", "en", "Elizabeth II"],
   ] as const)("%s (%s → %s)", async (text, from, to, expected) => {
     expect(await transliterate(text, { from, to })).toBe(expected);
   });
@@ -228,6 +235,44 @@ describe("splitRegnalNumerals", () => {
     ["Κ’ Υιοί", "el", []],
     ["XIV Λουδοβίκος", "el", [14]],
     ["Carol al II-lea", "ro", [2]],
+    ["路易十四世", "zh", [14]],
+    ["查理三十九世", "zh", [39]],
+    ["路易四十世", "zh", []],
+    ["李世民", "zh", []],
+    ["ルイ十四世", "ja", [14]],
+    ["ルイ14世", "ja", [14]],
+    ["ルイ114世", "ja", []],
+    ["ルイ40世", "ja", []],
+    ["ナポレオン三世", "ja", [3]],
+    ["ナポレオン 三世", "ja", [3]],
+    ["佐藤一世", "ja", []],
+    ["岩井七世", "ja", []],
+    ["范陽邁1世", "ja", [1]],
+    ["チャールズ３世", "ja", [3]],
+    ["ルイ１１４世", "ja", []],
+    ["루이 14세", "ko", [14]],
+    ["루이14세", "ko", [14]],
+    ["พระเจ้าหลุยส์ที่ 14", "th", [14]],
+    ["หลุยส์ที่ ๑๔", "th", [14]],
+    ["לואי ה-14", "he", [14]],
+    ["לואי ה14", "he", [14]],
+    ["لويس ال14", "ar", [14]],
+    ["لويس ال١٤", "ar", [14]],
+    ["الیزابت اول", "fa", [1]],
+    ["الیزابت یکم", "fa", [1]],
+    ["هنری بیست‌وسوم", "fa", [23]],
+    ["هنری بیست وسوم", "fa", [23]],
+    ["هنری بیست و دوم", "fa", [22]],
+    ["هنری سی ام", "fa", [30]],
+    ["هنری بيستم", "fa", [20]],
+    ["هنری بیست\nدوم", "fa", []],
+    ["گاشر برم پنجم", "ur", [5]],
+    ["جان بیست و سوم", "ur", [23]],
+    ["هنری هشتم", "ur", [8]],
+    ["ہنری ھشتم", "ur", [8]],
+    ["एलिज़ाबेथ द्वितीय", "hi", [2]],
+    ["এলিজাবেথ দ্বিতীয়", "bn", [2]],
+    ["প্রথম আলো", "bn", []],
   ] as [string, Language, number[]][])("%s (%s) → %j", (text, from, numerals) => {
     expect(splitRegnalNumerals(text, from).numerals).toEqual(numerals);
   });
@@ -235,6 +280,8 @@ describe("splitRegnalNumerals", () => {
   it("stays linear on long whitespace runs", { timeout: 5000 }, () => {
     expect(splitRegnalNumerals(`Louis${" ".repeat(300000)}XIV`, "fr").numerals).toEqual([14]);
     expect(splitRegnalNumerals(`Louis${" ".repeat(300000)}x`, "hu").numerals).toEqual([]);
+    expect(splitRegnalNumerals(`루이${" ".repeat(300000)}14세`, "ko").numerals).toEqual([14]);
+    expect(splitRegnalNumerals(`هنری${" ".repeat(300000)}x`, "fa").numerals).toEqual([]);
   });
 
   it("keeps a numeral written before the name in place", () => {
