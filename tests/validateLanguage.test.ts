@@ -205,3 +205,25 @@ describe("validateLanguage", () => {
     });
   });
 });
+
+describe("regnal numerals", () => {
+  it.each([
+    ["ru", "Николай II", true],
+    ["uk", "Петро І", true],
+    ["ka", "ლუი XIV", true],
+    ["ru", "II Рамсес", true],
+    ["ja", "XIV ルイ", true],
+    ["ru", "(XIV Лайош)", true],
+    ["ru", "(XIV. Лайош)", false],
+    ["ru", "Иван I. Петров", false],
+    ["uk", "І Петро", true],
+    ["ru", "Пий ХІІ", true],
+    ["ru", "ІІ Елизавета", true],
+    ["ru", "Николай І", false],
+    ["ru", "Николай XL", false],
+    ["ru", "НИКОЛАЙ II", false],
+    ["ru", "", false],
+  ] as const)("%s %j → %s", (language, text, expected) => {
+    expect(validateLanguage(language, text)).toBe(expected);
+  });
+});

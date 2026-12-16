@@ -4,6 +4,7 @@ import { keepsLatinText, usesEnglishRomanization } from "helpers/establishedSpel
 import { matchesAlphabet } from "helpers/matchesAlphabet";
 import { normalizeInput } from "helpers/normalizeInput";
 import { detectLanguage } from "helpers/detectLanguage";
+import { joinRegnalNumerals, splitRegnalItems, stripRegnalNumerals } from "helpers/regnalNumerals";
 
 type Converter = (text: Text) => Promise<Text>;
 
@@ -2674,7 +2675,11 @@ export const transliterate = async <T extends Text>(text: T, options: Options): 
   if (Array.isArray(text) ? text.some(s => typeof s !== "string") : typeof text !== "string") {
     throw new Error("Source text must be a string or an array of strings.");
   }
-  const from = options?.from || detectLanguage(text);
+  const from =
+    options?.from ||
+    detectLanguage(
+      typeof text === "string" ? stripRegnalNumerals(text) : text.map(stripRegnalNumerals),
+    );
   if (!from) {
     throw new Error('Source language ("from") is not specified and could not be detected.');
   }
@@ -2698,7 +2703,10 @@ export const transliterate = async <T extends Text>(text: T, options: Options): 
 
   text = normalizeInput(text, from);
 
-  if (!matchesAlphabet(from, text)) {
+  const items: string[] = typeof text === "string" ? [text] : text;
+  const { parts: regnal, names } = splitRegnalItems(items, from);
+
+  if (!matchesAlphabet(from, names)) {
     throw new Error(`Source text does not match ${languages[from].name}.`);
   }
 
@@ -2718,16 +2726,30 @@ export const transliterate = async <T extends Text>(text: T, options: Options): 
 
   try {
     const convert = await load();
-    const items: string[] = typeof text === "string" ? [text] : text;
-    if (items.some(item => item.includes("\n"))) {
+    const convertLines = async (inputs: string[]) => {
       const isLine = (line: string, i: number) => i % 2 === 0 && line.trim() !== "";
-      const pieces = items.map(item => item.split(/(\r?\n)/));
+      const pieces = inputs.map(input => input.split(/(\r?\n)/));
       const lines = pieces.flatMap(piece => piece.filter(isLine));
       const converted = lines.length ? ((await convert(lines)) as string[]) : [];
       let next = 0;
-      const joined = pieces.map(piece =>
-        piece.map((line, i) => (isLine(line, i) ? converted[next++] : line)).join(""),
+      return pieces.map(piece =>
+        piece.map((line, i) => (isLine(line, i) ? converted[next++]! : line)).join(""),
       );
+    };
+    if (regnal.some(({ numerals }) => numerals.length)) {
+      const converted = await convertLines(names.filter(name => name.trim()));
+      let next = 0;
+      const joined = regnal.map(parts =>
+        joinRegnalNumerals(
+          parts.pieces.map(piece => (piece.trim() ? converted[next++]! : piece)),
+          parts,
+          to,
+        ),
+      );
+      return (typeof text === "string" ? joined[0] : joined) as T;
+    }
+    if (items.some(item => item.includes("\n"))) {
+      const joined = await convertLines(items);
       return (typeof text === "string" ? joined[0] : joined) as T;
     }
     return (await convert(text)) as T;
