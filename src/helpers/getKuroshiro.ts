@@ -239,23 +239,27 @@ const load = () => {
   return kuroshiroPromise;
 };
 
+const dropUnmatchedSokuon = (romaji: string) => romaji.replace(/(?<![Nn])'/g, "");
+
 export const getKuroshiro = async () => {
   const { kuroshiro } = await load();
   return {
-    convert: (
+    convert: async (
       text: string,
       options: { to: "romaji" | "hiragana" },
       tokens?: KuromojiToken[],
-    ): Promise<string> =>
-      tokens
-        ? kuroshiro.convert.call(
+    ): Promise<string> => {
+      const result: string = tokens
+        ? await kuroshiro.convert.call(
             Object.create(kuroshiro, {
               _analyzer: { value: { parse: async () => tokens.map(token => ({ ...token })) } },
             }),
             text,
             options,
           )
-        : kuroshiro.convert(text, options),
+        : await kuroshiro.convert(text, options);
+      return options.to === "romaji" ? dropUnmatchedSokuon(result) : result;
+    },
   };
 };
 

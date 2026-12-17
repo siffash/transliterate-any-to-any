@@ -20,36 +20,78 @@ function readFileLazy(file, callback) {
 }
 `;
 
+const GUNZIP_GUARDED = `
+        var typed_array;
+        try {
+            typed_array = new zlib.Zlib.Gunzip(new Uint8Array(buffer)).decompress();
+        } catch (e) {
+            return callback(e, null);
+        }
+        callback(null, typed_array.buffer);`;
+
 const PATCHES = {
   "DictionaryLoader.js": {
     anchor: 'var path = require("path");',
     marker: "function joinDicPath(",
-    needle: "path.join(dic_path,",
-    replacement: "joinDicPath(dic_path,",
+    edits: [["path.join(dic_path,", "joinDicPath(dic_path,"]],
     helper: PATH_HELPER,
   },
   "NodeDictionaryLoader.js": {
     anchor: 'var fs = require("fs");',
-    marker: "function readFileLazy(",
-    needle: "fs.readFile(",
-    replacement: "readFileLazy(",
+    marker: 'var zlib = require("zlibjs/bin/gunzip.min.js");',
+    edits: [
+      ['var node_zlib = require("zlib");', 'var zlib = require("zlibjs/bin/gunzip.min.js");'],
+      [
+        /NodeDictionaryLoader\.prototype\.loadArrayBuffer = function \(file, callback\) \{\n[\s\S]*?\n\};/,
+        `NodeDictionaryLoader.prototype.loadArrayBuffer = function (file, callback) {
+    readFileLazy(file, function (err, buffer) {
+        if (err) return callback(err, null);${GUNZIP_GUARDED}
+    });
+};`,
+      ],
+    ],
     helper: READ_HELPER,
   },
   "BrowserDictionaryLoader.js": {
     anchor: 'var zlib = require("zlibjs/bin/gunzip.min.js");',
-    marker: "function readFileLazy(",
-    needle: "BrowserDictionaryLoader.prototype.loadArrayBuffer = function (url, callback) {",
-    replacement: `BrowserDictionaryLoader.prototype.loadArrayBuffer = function (url, callback) {
-    if (typeof XMLHttpRequest === "undefined") {
-        return readFileLazy(url, function (err, buf) {
-            if (err) return callback(err, null);
-            try {
-                callback(null, new zlib.Zlib.Gunzip(new Uint8Array(buf)).decompress().buffer);
-            } catch (e) {
-                callback(e, null);
+    marker: 'new Error("Could not load " + url',
+    edits: [
+      [
+        /BrowserDictionaryLoader\.prototype\.loadArrayBuffer = function \(url, callback\) \{\n[\s\S]*?\n\};/,
+        `BrowserDictionaryLoader.prototype.loadArrayBuffer = function (url, callback) {
+    var gunzip = function (err, buffer) {
+        if (err) return callback(err, null);${GUNZIP_GUARDED}
+    };
+    var loadXhr = function () {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.responseType = "arraybuffer";
+        xhr.onload = function () {
+            if (this.status > 0 && this.status !== 200) {
+                callback(new Error("Could not load " + url + ": HTTP " + this.status), null);
+                return;
             }
+            gunzip(null, this.response);
+        };
+        xhr.onerror = function () {
+            callback(new Error("Could not load " + url), null);
+        };
+        xhr.send();
+    };
+    if (typeof XMLHttpRequest === "undefined") {
+        return readFileLazy(url, gunzip);
+    }
+    var runtime = globalThis.process;
+    if (runtime && runtime.versions && runtime.versions.node && !/^(?:https?|blob|data):/i.test(url)) {
+        return readFileLazy(url, function (err, buffer) {
+            if (err) return loadXhr();
+            gunzip(null, buffer);
         });
-    }`,
+    }
+    loadXhr();
+};`,
+      ],
+    ],
     helper: READ_HELPER,
   },
 };
@@ -95,7 +137,7 @@ function findDictionaryLoaders(nodeModulesDir, found, depth) {
 }
 
 function patch(filePath) {
-  const { anchor, marker, needle, replacement, helper } = PATCHES[path.basename(filePath)];
+  const { anchor, marker, edits, helper } = PATCHES[path.basename(filePath)];
   const original = fs.readFileSync(filePath, "utf8");
 
   if (original.includes(marker)) {
@@ -103,14 +145,31 @@ function patch(filePath) {
     return "already-patched";
   }
 
-  if (!original.includes(anchor) || !original.includes(needle)) {
+  const counts = edits.map(([needle]) =>
+    typeof needle === "string"
+      ? original.split(needle).length - 1
+      : (original.match(new RegExp(needle.source, "g")) ?? []).length,
+  );
+
+  if (
+    !original.includes(anchor) ||
+    edits.some(([needle], i) => counts[i] === 0 || (typeof needle !== "string" && counts[i] > 1))
+  ) {
     console.error("❌ Not patched kuromoji:", filePath);
     console.error(`Could not find expected code in ${filePath}.`);
     return "no-match";
   }
 
-  const withCallsFixed = original.replaceAll(needle, replacement);
-  const patched = withCallsFixed.replace(anchor, anchor + "\n" + helper);
+  const withCallsFixed = edits.reduce(
+    (text, [needle, replacement]) =>
+      typeof needle === "string"
+        ? text.replaceAll(needle, () => replacement)
+        : text.replace(needle, () => replacement),
+    original,
+  );
+  const patched = withCallsFixed.includes(helper.trim())
+    ? withCallsFixed
+    : withCallsFixed.replace(anchor, anchor + "\n" + helper);
 
   fs.writeFileSync(filePath, patched, "utf8");
   console.log("✅ Patched kuromoji:", filePath);

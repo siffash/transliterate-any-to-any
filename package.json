@@ -87,7 +87,7 @@
     "hanviet-pinyin-words": "^2.1.7",
     "intl-segmenter": "^1.0.0",
     "jieba-wasm": "^2.4.0",
-    "kuroshiro": "^1.2.1",
+    "kuroshiro": "2.0.0-beta.3",
     "kuroshiro-analyzer-kuromoji": "^1.1.0",
     "opencc-js": "^1.4.2",
     "phonemize": "^2.0.1",

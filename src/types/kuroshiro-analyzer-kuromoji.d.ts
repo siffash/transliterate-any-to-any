@@ -12,6 +12,7 @@ declare module "kuroshiro-analyzer-kuromoji" {
 
   export default class KuromojiAnalyzer {
     constructor(config?: unknown);
+    init(): Promise<void>;
     parse(text: string): Promise<KuromojiToken[]>;
   }
 }
