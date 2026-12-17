@@ -1,5 +1,10 @@
 import type { KuromojiToken } from "kuroshiro-analyzer-kuromoji";
-import { jaGivenNamesMap, jaPlacesMap, jaSurnamesMap } from "data/ja/ja-names.map";
+import {
+  jaGivenNamesMap,
+  jaMunicipalitiesMap,
+  jaPlacesMap,
+  jaSurnamesMap,
+} from "data/ja/ja-names.map";
 import { jaCounterReadingsMap, jaReadingsMap } from "data/ja/ja-readings.map";
 
 type Analyzer = { parse(text: string): Promise<KuromojiToken[]> };
@@ -143,7 +148,7 @@ const addReadings = async (
   return result;
 };
 
-const HAN = /^\p{scx=Han}+$/u;
+const HAN = /^\p{sc=Han}+$/u;
 
 const isPersonName = (token: KuromojiToken | undefined, kind: "姓" | "名") =>
   token?.pos_detail_2 === "人名" && token.pos_detail_3 === kind;
@@ -219,6 +224,86 @@ const readPlaces = (tokens: KuromojiToken[]) => {
   return result;
 };
 
+const UNIT_READINGS: Record<string, string[]> = {
+  市: ["シ"],
+  区: ["ク"],
+  郡: ["グン"],
+  県: ["ケン"],
+  府: ["フ"],
+  都: ["ト"],
+  道: ["ドウ"],
+  町: ["マチ", "チョウ"],
+  村: ["ムラ", "ソン"],
+};
+
+const endsWithUnit = (surface: string) => Object.hasOwn(UNIT_READINGS, surface.at(-1) ?? "");
+
+const MUNICIPALITY_LENGTH = Math.max(...Object.keys(jaMunicipalitiesMap).map(key => key.length));
+
+const findMunicipality = (tokens: KuromojiToken[], start: number) => {
+  let found: { end: number; surface: string } | undefined;
+  let surface = "";
+  for (let end = start; end < tokens.length && HAN.test(tokens[end].surface_form); end++) {
+    surface += tokens[end].surface_form;
+    if (surface.length > MUNICIPALITY_LENGTH) break;
+    const next = tokens[end + 1]?.surface_form ?? "";
+    if (
+      Object.hasOwn(jaMunicipalitiesMap, surface) &&
+      (!HAN.test(next) || tokens[end].surface_form === surface.at(-1))
+    ) {
+      found = { end, surface };
+    }
+  }
+  return found;
+};
+
+const readMunicipalities = (tokens: KuromojiToken[]) => {
+  const result: KuromojiToken[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const previous = tokens[i - 1]?.surface_form ?? "";
+    const found =
+      HAN.test(previous) && !endsWithUnit(previous) ? undefined : findMunicipality(tokens, i);
+    if (!found) {
+      result.push(tokens[i]);
+      continue;
+    }
+    const { end, surface } = found;
+    const reading = jaMunicipalitiesMap[surface]!;
+    const unit = surface.at(-1)!;
+    const unitReading = UNIT_READINGS[unit]!.find(
+      kana => reading.endsWith(kana) && reading.length > kana.length,
+    )!;
+    const name = surface.slice(0, -1);
+    const nameReading = reading.slice(0, -unitReading.length);
+    result.push(
+      {
+        ...tokens[i],
+        surface_form: name,
+        basic_form: name,
+        pos: "名詞",
+        pos_detail_1: "固有名詞",
+        pos_detail_2: "地域",
+        pos_detail_3: "一般",
+        reading: nameReading,
+        pronunciation: toPronunciation(nameReading),
+      },
+      {
+        ...tokens[end],
+        surface_form: unit,
+        basic_form: unit,
+        pos: "名詞",
+        pos_detail_1: "接尾",
+        pos_detail_2: "地域",
+        pos_detail_3: "*",
+        reading: unitReading,
+        pronunciation: toPronunciation(unitReading),
+      },
+    );
+    i = end;
+  }
+  return result;
+};
+
 const readGivenNames = (tokens: KuromojiToken[]) => {
   const result: KuromojiToken[] = [];
   for (let i = 0; i < tokens.length; i++) {
@@ -276,7 +361,11 @@ const load = () => {
       joinSokuon(
         lengthenKana(
           readGivenNames(
-            readSurnames(readPlaces(readCounters(await addReadings(await parse(text), parse)))),
+            readSurnames(
+              readPlaces(
+                readMunicipalities(readCounters(await addReadings(await parse(text), parse))),
+              ),
+            ),
           ).map(restoreLongI),
         ),
       );
