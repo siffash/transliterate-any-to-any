@@ -34,6 +34,7 @@ export const zhVi = async (text: Text) => {
 
     while ((match = chineseRegex.exec(traditionalText)) !== null) {
       const preceding = traditionalText.substring(lastIndex, match.index);
+      if (/^\p{Nd}/u.test(preceding) && /[\p{L}\p{M}]$/u.test(result)) result += " ";
       result += preceding;
 
       if (result.length > 0 && /[\p{L}\p{N}]$/u.test(result)) {

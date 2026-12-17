@@ -14,8 +14,8 @@ export const koLatn = async <T = Text>(
   const { mapText } = await import("helpers/convertText");
 
   return (await mapText(text, text =>
-    wordSplitter(text, "ko", text =>
-      normalizeKo(text, text => Aromanize.romanize(text), "latn", separators),
+    wordSplitter(text, "ko", (text, _, __, counter) =>
+      normalizeKo(text, text => Aromanize.romanize(text), "latn", separators, undefined, counter),
     ),
   )) as T;
 };

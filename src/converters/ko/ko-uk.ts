@@ -5,8 +5,10 @@ export const koUk = async (text: Text) => {
   const { koLatnAssimRules } = await import("data/ko/ko-latn_assim.rules");
   const { koUkRules } = await import("data/ko/ko-uk.rules");
   const { koLatn } = await import("converters/ko/ko-latn");
+  const { KO_COUNTER, joinKoCounters } = await import("helpers/normalizeKo");
 
   return convertText(text, koLatnAssimRules + koUkRules, {
-    source: words => koLatn(words, { name: "·", syllable: "‧" }),
+    source: words => koLatn(words, { name: "·", syllable: "‧", counter: KO_COUNTER }),
+    post: joinKoCounters,
   });
 };

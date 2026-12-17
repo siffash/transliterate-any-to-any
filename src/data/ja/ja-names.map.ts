@@ -227,6 +227,7 @@ export const jaGivenNamesMap: Record<string, string> = {
   将明: "マサアキ",
   将樹: "マサキ",
   尊: "タケル",
+  小文都: "コブント",
   尚哉: "ナオヤ",
   尚子: "ナオコ",
   岳: "ガク",
@@ -276,6 +277,7 @@ export const jaGivenNamesMap: Record<string, string> = {
   彩加: "アヤカ",
   彩奈: "アヤナ",
   彩音: "アヤネ",
+  彰都: "アキト",
   征一郎: "セイイチロウ",
   征弘: "ユキヒロ",
   律: "リツ",
@@ -378,6 +380,7 @@ export const jaGivenNamesMap: Record<string, string> = {
   智哉: "トモヤ",
   智子: "トモコ",
   智晴: "トモハル",
+  智紗都: "チサト",
   暁: "サトル",
   暁彦: "アキヒコ",
   暢子: "ノブコ",
@@ -663,6 +666,7 @@ export const jaGivenNamesMap: Record<string, string> = {
   貴: "タカシ",
   貴大: "タカヒロ",
   貴将: "タカマサ",
+  貴道: "タカミチ",
   進二: "シンジ",
   逸郎: "イツロウ",
   達人: "タツト",
@@ -714,6 +718,7 @@ export const jaGivenNamesMap: Record<string, string> = {
   駿吉: "シュンキチ",
   駿太: "シュンタ",
   駿太郎: "シュンタロウ",
+  駿亮: "シュンスケ",
   高明: "タカアキ",
   魁人: "カイト",
   鴻: "コウ",
@@ -1135,4 +1140,10 @@ export const jaSurnamesMap: Record<string, string> = {
   鳥越: "トリゴエ",
   鵜澤: "ウザワ",
   黒土: "クロツチ",
+};
+
+export const jaPlacesMap: Record<string, string> = {
+  東山道: "トウサンドウ",
+  真岡: "モオカ",
+  西海道: "サイカイドウ",
 };

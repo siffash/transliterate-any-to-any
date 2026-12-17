@@ -91,3 +91,7 @@ export const jaReadingsMap: Record<string, string> = {
   逢: "アイ",
   俚: "リ",
 };
+
+export const jaCounterReadingsMap: Record<string, string> = {
+  月: "ガツ",
+};

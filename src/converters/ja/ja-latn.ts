@@ -1,20 +1,23 @@
 import { Text } from "types";
 
-export const jaLatn = async <T = Text>(text: Text, { units = true } = {}): Promise<T> => {
+export const jaLatn = async <T = Text>(
+  text: Text,
+  { units = true, counters = units }: { units?: boolean; counters?: boolean } = {},
+): Promise<T> => {
   const { normalizeJa } = await import("helpers/normalizeJa");
   const { wordSplitter } = await import("helpers/wordSplitter");
   const { getKuroshiro } = await import("helpers/getKuroshiro");
-  const { dropJaUnits, markDroppedJaUnit, markJaUnit } = await import("helpers/jaUnits");
+  const { dropJaUnits, jaUnitMarker } = await import("helpers/jaUnits");
   const { mapText } = await import("helpers/convertText");
 
   const kuroshiro = await getKuroshiro();
 
-  return (await mapText(text, async text =>
-    dropJaUnits(
-      await wordSplitter(normalizeJa(text), "ja", async (text, _, tokens) => {
-        const romaji = await kuroshiro.convert(text, { to: "romaji" }, tokens);
-        return markDroppedJaUnit(text, units ? markJaUnit(text, romaji) : romaji);
-      }),
-    ),
-  )) as T;
+  return (await mapText(text, async text => {
+    const mark = jaUnitMarker({ units, counters });
+    return dropJaUnits(
+      await wordSplitter(normalizeJa(text), "ja", async (text, _, tokens, counter) =>
+        mark(text, await kuroshiro.convert(text, { to: "romaji" }, tokens), tokens, counter),
+      ),
+    );
+  })) as T;
 };

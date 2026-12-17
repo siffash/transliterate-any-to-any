@@ -163,6 +163,8 @@ const ordinals = (words: string[], aliases: Record<string, number> = {}): Readin
   };
 };
 
+const TH_COUNTED_NOUNS = ["เลข", "หมู่", "วัน", "ครั้ง", "ปี", "ชั้น", "ห้อง"];
+
 const READINGS: Partial<Record<Language, Reading>> = {
   zh: { pattern: `(?<native>${CHINESE_NUMERAL})世`, value: fromChinese, attached: true },
   ja: {
@@ -171,7 +173,11 @@ const READINGS: Partial<Record<Language, Reading>> = {
     attached: true,
   },
   ko: { pattern: `${DIGITS}세`, value: Number, attached: true },
-  th: { pattern: `ที่[^\\S\\n]*${DIGITS}`, value: Number, attached: true },
+  th: {
+    pattern: `(?<!${TH_COUNTED_NOUNS.join("|")})ที่[^\\S\\n]*${DIGITS}`,
+    value: Number,
+    attached: true,
+  },
   he: { pattern: `ה-?${DIGITS}`, value: Number },
   ar: { pattern: `ال[^\\S\\n]?${DIGITS}`, value: Number },
   fa: ordinals(FA_ORDINALS, { اول: 1 }),

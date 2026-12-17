@@ -179,14 +179,36 @@ const markSyllableBoundaries = (text: string) => {
   return result;
 };
 
-export type KoSeparator = { name?: string; syllable?: string; unit?: string; province?: string };
+export type KoSeparator = {
+  name?: string;
+  syllable?: string;
+  unit?: string;
+  province?: string;
+  counter?: string;
+};
+
+export const KO_COUNTER = "\uE008";
+
+const COUNTED = new RegExp(`(?<=\\p{N})${KO_COUNTER}(\\p{L})`, "gu");
+
+export const joinKoCounters = (text: string) =>
+  text
+    .replace(COUNTED, (_, letter: string) => `-${letter.toLowerCase()}`)
+    .replaceAll(KO_COUNTER, "");
 
 export const normalizeKo = async (
   text: string,
   convert: (text: string) => string | Promise<string>,
   letters: "latn" | "ipa",
-  { name = " ", syllable = "", unit = "", province = "" }: KoSeparator = {},
+  {
+    name = " ",
+    syllable = "",
+    unit = "",
+    province = "",
+    counter: counterMark = unit,
+  }: KoSeparator = {},
   convertLetters: (text: string) => string = text => text,
+  counter = false,
 ): Promise<string> => {
   const map = letters === "latn" ? LATN : IPA;
   const prepare = (text: string) => {
@@ -208,6 +230,6 @@ export const normalizeKo = async (
     parts.push(await convert(prepare(text.slice(cursor))));
   }
 
-  const result = parts.join("");
+  const result = (counter ? counterMark : "") + parts.join("");
   return letters === "ipa" ? result.replaceAll(name, " ") : result;
 };

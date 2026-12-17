@@ -1,7 +1,7 @@
+export const ADMINISTRATIVE_GENERICS = ["จังหวัด", "ตำบล", "อำเภอ", "เขต", "แขวง", "ถนน", "ซอย"];
+
 export const PLACE_GENERICS = [
-  "จังหวัด",
-  "ตำบล",
-  "อำเภอ",
+  ...ADMINISTRATIVE_GENERICS,
   "ทะเลสาบ",
   "น้ำตก",
   "เกาะ",

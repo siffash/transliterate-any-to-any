@@ -8,6 +8,7 @@ export const thEn = async (text: Text) => {
   const { normalizeTh } = await import("helpers/normalizeTh");
   const { thEnRules } = await import("data/th/th-en.rules");
   const { splitThaiPlace } = await import("helpers/splitThaiPlace");
+  const { ADMINISTRATIVE_GENERICS } = await import("data/th/th-place-generics");
 
   const toRtgs = await thRtgs();
   const transliterator = RBT.fromRules(thEnRules);
@@ -18,7 +19,8 @@ export const thEn = async (text: Text) => {
     const reading = romanize(word);
     const words: string[] = [];
     let start = 0;
-    for (const generic of splitThaiPlace(word).slice(0, -1)) {
+    const parts = splitThaiPlace(word);
+    for (const generic of parts.slice(0, -1)) {
       const end = start + romanize(generic).length;
       if (reading.slice(start, end).toLowerCase() !== romanize(generic).toLowerCase()) {
         return reading;
@@ -26,11 +28,19 @@ export const thEn = async (text: Text) => {
       words.push(reading.slice(start, end));
       start = end;
     }
-    return start < reading.length ? [...words, reading.slice(start)].join(" ") : reading;
+    return start < reading.length ? [...words, romanize(parts.at(-1)!)].join(" ") : reading;
   };
 
+  const ADMINISTRATIVE = new RegExp(`^(?:${ADMINISTRATIVE_GENERICS.join("|")})`, "u");
+
   const romanizeName = (name: string) =>
-    wordSplitter(name, "th", /\s/.test(name.trim()) ? romanize : romanizePlace);
+    wordSplitter(
+      name,
+      "th",
+      /\s/.test(name.trim())
+        ? word => (ADMINISTRATIVE.test(word) ? romanizePlace(word) : romanize(word))
+        : romanizePlace,
+    );
 
   const convert = async (text: string) => {
     const names = normalizeTh(text).split(/([^\p{L}\p{M}\p{N}\s]+)/u);

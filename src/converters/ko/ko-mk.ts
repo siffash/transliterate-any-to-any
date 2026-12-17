@@ -8,6 +8,6 @@ export const koMk = async (text: Text) => {
   const { koLatn } = await import("converters/ko/ko-latn");
 
   return convertText(text, koLatnAssimRules + koMkRules + latnKoHyphenRules, {
-    source: words => koLatn(words, { name: "·", syllable: "‧" }),
+    source: words => koLatn(words, { name: "·", syllable: "‧", counter: "‧" }),
   });
 };

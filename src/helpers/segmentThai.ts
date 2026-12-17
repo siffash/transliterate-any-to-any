@@ -34,6 +34,15 @@ export const segmentThai = (word: string): string[] => {
       result[result.length - 1] += piece;
       continue;
     }
+    const coda =
+      previous !== undefined &&
+      /[ก-ฮ][่-๋]?อ$/u.test(previous) &&
+      piece.match(/^[งนม](?=[ก-ฮ][^ะ-ฺ็-์])/u)?.[0];
+    if (coda) {
+      result[result.length - 1] += coda;
+      result.push(piece.slice(coda.length));
+      continue;
+    }
     if (isThaiFragment(segment)) {
       const core = segment.replace(THAI_KARAN, "");
       const coda = segment.includes("์") || !/[ก-ฮ]/.test(core);

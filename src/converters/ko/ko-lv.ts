@@ -10,6 +10,7 @@ export const koLv = async (text: Text) => {
   const { latnLvRules } = await import("data/latn/latn-lv.rules");
   const { latnKoJoinRules } = await import("data/latn/latn_ko-join.rules");
   const { koLatn } = await import("converters/ko/ko-latn");
+  const { KO_COUNTER, joinKoCounters } = await import("helpers/normalizeKo");
 
   return convertText(
     text,
@@ -20,6 +21,9 @@ export const koLv = async (text: Text) => {
       koLatnNRules +
       latnLvRules +
       latnKoJoinRules,
-    { source: koLatn },
+    {
+      source: words => koLatn(words, { syllable: "‧", unit: "‧", counter: KO_COUNTER }),
+      post: joinKoCounters,
+    },
   );
 };

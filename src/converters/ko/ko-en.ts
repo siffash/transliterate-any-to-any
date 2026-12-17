@@ -27,8 +27,15 @@ export const koEn = async (text: Text) => {
     );
 
   const convert = async (text: string) => {
-    const romanized = await wordSplitter(text, "ko", text =>
-      normalizeKo(text, romanize, "latn", { name: "·", syllable: "‧", unit: "‧" }),
+    const romanized = await wordSplitter(text, "ko", (text, _, __, counter) =>
+      normalizeKo(
+        text,
+        romanize,
+        "latn",
+        { name: "·", syllable: "‧", unit: "‧" },
+        undefined,
+        counter,
+      ),
     );
     return transliterator.transliterate(romanized);
   };

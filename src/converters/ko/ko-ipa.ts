@@ -18,7 +18,7 @@ export const koIpa = async <T = Text>(
   const transliterator = rules === undefined ? undefined : RBT.fromRules(rules);
 
   return (await mapText(text, text =>
-    wordSplitter(text, "ko", text =>
+    wordSplitter(text, "ko", (text, _, __, counter) =>
       normalizeKo(
         text,
         text => {
@@ -27,6 +27,8 @@ export const koIpa = async <T = Text>(
         },
         "ipa",
         separators,
+        undefined,
+        counter,
       ),
     ),
   )) as T;

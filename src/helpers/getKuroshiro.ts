@@ -1,6 +1,6 @@
 import type { KuromojiToken } from "kuroshiro-analyzer-kuromoji";
-import { jaGivenNamesMap, jaSurnamesMap } from "data/ja/ja-names.map";
-import { jaReadingsMap } from "data/ja/ja-readings.map";
+import { jaGivenNamesMap, jaPlacesMap, jaSurnamesMap } from "data/ja/ja-names.map";
+import { jaCounterReadingsMap, jaReadingsMap } from "data/ja/ja-readings.map";
 
 type Analyzer = { parse(text: string): Promise<KuromojiToken[]> };
 
@@ -88,6 +88,19 @@ const restoreLongI = (token: KuromojiToken): KuromojiToken => {
 const isNameStart = (token?: KuromojiToken) =>
   !!token?.reading && token.reading.replace(/[ャュョァィゥェォ]/gu, "").length <= 2;
 
+const DIGITS = /^\p{Nd}+$/u;
+
+const readCounters = (tokens: KuromojiToken[]) =>
+  tokens.map((token, i) => {
+    if (
+      !Object.hasOwn(jaCounterReadingsMap, token.surface_form) ||
+      !DIGITS.test(tokens[i - 1]?.surface_form ?? "")
+    )
+      return token;
+    const reading = jaCounterReadingsMap[token.surface_form]!;
+    return { ...token, reading, pronunciation: toPronunciation(reading) };
+  });
+
 const addReadings = async (
   tokens: KuromojiToken[],
   parse: (text: string) => Promise<KuromojiToken[]>,
@@ -169,11 +182,48 @@ const readSurnames = (tokens: KuromojiToken[]) => {
   return result;
 };
 
+const readPlaces = (tokens: KuromojiToken[]) => {
+  const result: KuromojiToken[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    let surface = "";
+    let end = i;
+    while (end < tokens.length && HAN.test(tokens[end].surface_form)) {
+      surface += tokens[end].surface_form;
+      if (Object.hasOwn(jaPlacesMap, surface)) break;
+      end++;
+    }
+    if (end === tokens.length || !Object.hasOwn(jaPlacesMap, surface)) {
+      result.push(tokens[i]);
+      continue;
+    }
+    const reading = jaPlacesMap[surface]!;
+    const place =
+      end === i
+        ? tokens[i]
+        : {
+            ...tokens[i],
+            pos: "名詞",
+            pos_detail_1: "固有名詞",
+            pos_detail_2: "地域",
+            pos_detail_3: "一般",
+          };
+    result.push({
+      ...place,
+      surface_form: surface,
+      basic_form: surface,
+      reading,
+      pronunciation: toPronunciation(reading),
+    });
+    i = end;
+  }
+  return result;
+};
+
 const readGivenNames = (tokens: KuromojiToken[]) => {
   const result: KuromojiToken[] = [];
   for (let i = 0; i < tokens.length; i++) {
     result.push(tokens[i]);
-    if (!isPersonName(tokens[i], "姓") || !isPersonName(tokens[i + 1], "名")) continue;
+    if (!isPersonName(tokens[i], "姓") || !HAN.test(tokens[i + 1]?.surface_form ?? "")) continue;
     let end = i + 1;
     while (end < tokens.length && HAN.test(tokens[end].surface_form)) end++;
     const given = tokens.slice(i + 1, end);
@@ -225,9 +275,9 @@ const load = () => {
     analyzer.parse = async (text: string) =>
       joinSokuon(
         lengthenKana(
-          readGivenNames(readSurnames(await addReadings(await parse(text), parse))).map(
-            restoreLongI,
-          ),
+          readGivenNames(
+            readSurnames(readPlaces(readCounters(await addReadings(await parse(text), parse)))),
+          ).map(restoreLongI),
         ),
       );
     await kuroshiro.init(analyzer);
